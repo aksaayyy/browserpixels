@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "validate": "tsx scripts/validate-registry.ts",
     "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "typescript": "^6.0.3",
+    "tsx": "^4.19.2",
     "wrangler": "^4.112.0"
   }
 }

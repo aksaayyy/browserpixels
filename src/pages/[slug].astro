@@ -7,6 +7,7 @@ import ThemeToggle from '../components/ThemeToggle.tsx';
 import { resizeUseCases } from '../data/resize-use-cases';
 import { compressUseCases } from '../data/compress-use-cases';
 import { exifUseCases } from '../data/exif-use-cases';
+import { resolveRoute } from '../registries/resolver';
 
 // Programmatic-SEO landing pages for the Image Resizer, the Image Compressor,
 // and the EXIF / metadata stripper. One static page per use case is generated
@@ -32,6 +33,21 @@ const { useCase } = Astro.props;
 const isResizer = useCase.tool === 'resizer';
 const isCompressor = useCase.tool === 'compressor';
 const isExif = useCase.tool === 'exif';
+
+// Registry seam (Phase 2a checkpoint). For slugs the URL Registry claims as
+// canonical, resolveRoute returns identity + SEO; for the ~24 not-yet-migrated
+// pSEO routes it returns null and the page falls back to the use-case content
+// exactly as before. Rule 3 of the validator guarantees the URL Registry owns
+// at most one canonical binding per intent, so a registered route is
+// unambiguous. When non-null, the page's <title> and meta description come from
+// the registry (intent.seoTitle/seoDescription — aligned verbatim with the live
+// page, so the rendered output is byte-identical to before). All other page
+// content (h1, copy, FAQ, siblings, breadcrumbs, component props) continues to
+// derive from the use-case row in this phase; the registry owns identity + the
+// two SEO fields only, until the full content migration in a later batch.
+const resolved = resolveRoute(useCase.slug);
+const pageTitle = resolved ? resolved.seoTitle : useCase.title;
+const pageDescription = resolved ? resolved.seoDescription : useCase.description;
 
 // Tool-aware derived values. The resizer's "target" is a dimension or scale;
 // the compressor's is a quality level; the EXIF tool has no preset. The UI
@@ -121,8 +137,8 @@ const siblingList = isResizer ? siblingResizers : isCompressor ? siblingCompress
 ---
 
 <Layout
-	title={useCase.title}
-	description={useCase.description}
+	title={pageTitle}
+	description={pageDescription}
 	keywords={
 		isResizer
 			? `resize image, ${useCase.title.toLowerCase()}, resize photo, image resizer, ${targetLabel}, free image resizer, resize image online`
