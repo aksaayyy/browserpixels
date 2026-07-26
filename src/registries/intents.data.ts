@@ -40,7 +40,7 @@ export const intentRegistry: IntentRegistry = [
 		// the single source of truth AND the page stays byte-identical — we
 		// deliberately did NOT use the longer/more-flowy prose here, because
 		// changing an indexed URL's <title> would shift its SERP ranking.
-		seoTitle: 'Resize Image for Instagram',
+		seoTitle: 'Resize Image for Instagram (1080x1080) — Free',
 		seoDescription:
 			"Instantly resize your photos to Instagram's exact specifications (1080x1080 for feed, 1080x1920 for stories). Free, no upload.",
 	},
@@ -55,7 +55,7 @@ export const intentRegistry: IntentRegistry = [
 		keywords: ['compress image to 1mb', 'reduce image size to 1mb'],
 		// seoTitle / seoDescription aligned verbatim with the live page
 		// (see compress-use-cases.ts → 'compress-image-to-1mb').
-		seoTitle: 'Compress Image to 1MB',
+		seoTitle: 'Compress Image to 1MB — Free, No Upload',
 		seoDescription:
 			'Compress JPG, PNG, or WebP images down under 1MB for email and upload portals. Loads set to the Small (~45% quality) preset. Free, no upload.',
 	},
@@ -68,9 +68,17 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'strip-exif',
 		presetId: null,
 		keywords: ['remove exif metadata', 'strip photo metadata'],
-		seoTitle: 'Remove EXIF Metadata',
+		// Transcribed from what /remove-exif-metadata actually shipped as a
+		// literal, because this row was previously ORPHANED — the page hardcoded
+		// its own title and never called requireRoute(), so nothing read the
+		// registry copy. It is also the best-ranking page on the site (position
+		// ~7.5), so the live description is preserved verbatim rather than
+		// "improved". The title is the one deliberate edit: the literal was 65
+		// characters and truncated in results, so the tail was trimmed while the
+		// leading keyword phrase was kept intact.
+		seoTitle: 'Remove EXIF & GPS Metadata from Photos — Free',
 		seoDescription:
-			'Remove EXIF, GPS, XMP, and IPTC metadata from your photos. Byte-level removal, no re-encoding, 100% client-side, free.',
+			'Strip EXIF, GPS location, and hidden metadata from JPG, PNG, and WebP photos for free, 100% in your browser. No uploads, no quality loss, no sign-up.',
 	},
 
 	/* ---------------------------------------------------------------------
@@ -221,7 +229,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'resize',
 		presetId: 'discord-emoji',
 		keywords: ['resize image for discord emoji', 'discord emoji size', 'make a discord emoji'],
-		seoTitle: 'Resize Image for Discord Emoji',
+		seoTitle: 'Resize Image for Discord Emoji (128x128)',
 		seoDescription:
 			'Make a Discord emoji from any photo. Resize to 128x128 instantly in your browser.',
 	},
@@ -232,7 +240,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'resize',
 		presetId: 'x-post',
 		keywords: ['resize image for twitter', 'twitter post image size', 'x post image size'],
-		seoTitle: 'Resize Image for Twitter / X',
+		seoTitle: 'Resize Image for Twitter / X Posts (1600x900)',
 		seoDescription:
 			'Resize photos for Twitter / X posts and banners. Set your image to 1600x900 instantly in your browser, free.',
 	},
@@ -252,7 +260,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'resize',
 		presetId: null,
 		keywords: ['resize image for email', 'shrink photo for email attachment'],
-		seoTitle: 'Resize Image for Email',
+		seoTitle: 'Resize Image for Email — Free, No Upload',
 		seoDescription:
 			'Shrink photos for email attachments so they actually send. Scale images down 50% instantly in your browser, free.',
 	},
@@ -263,7 +271,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'compress',
 		presetId: null,
 		keywords: ['compress image for email', 'reduce photo size for email'],
-		seoTitle: 'Compress Image for Email',
+		seoTitle: 'Compress Image for Email — Free, No Upload',
 		seoDescription:
 			'Shrink images for email attachments so they actually send. Loads set to the Small (~45% quality) preset. Free, 100% in-browser, no upload.',
 	},
@@ -272,7 +280,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'compress',
 		presetId: null,
 		keywords: ['compress image for web', 'optimize image for website', 'compress image for page speed'],
-		seoTitle: 'Compress Image for Web',
+		seoTitle: 'Compress Image for Web — Free, No Upload',
 		seoDescription:
 			'Optimize images for webpages and faster load times. Loads set to the Medium (~70% quality) preset. Free, 100% client-side, no upload.',
 	},
@@ -281,7 +289,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'compress',
 		presetId: null,
 		keywords: ['compress image to 100kb', 'reduce image size to 100kb'],
-		seoTitle: 'Compress Image to 100KB',
+		seoTitle: 'Compress Image to 100KB — Free, No Upload',
 		seoDescription:
 			'Compress images down to ~100KB for strict upload portals and thumbnails. Loads set to the Maximum Compression (~10% quality) preset. Free, no upload.',
 	},
@@ -294,7 +302,7 @@ export const intentRegistry: IntentRegistry = [
 			'lossless looking image compression',
 			'reduce file size no quality loss',
 		],
-		seoTitle: 'Compress Image Without Losing Quality',
+		seoTitle: 'Compress Image Without Losing Quality — Free',
 		seoDescription:
 			'Shrink image file size with no visible quality loss. Loads set to the High Quality (~90% quality) preset. Free, 100% client-side, no upload.',
 	},
@@ -305,7 +313,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'strip-exif',
 		presetId: null,
 		keywords: ['remove gps data from photos', 'remove geotag from photo', 'delete location from picture'],
-		seoTitle: 'Remove GPS Data from Photos',
+		seoTitle: 'Remove GPS Data from Photos — Free, No Upload',
 		seoDescription:
 			'Strip the hidden GPS coordinates from your photos before you post or share them. Free, 100% in-browser, no upload — your location never leaves your device.',
 	},
@@ -314,7 +322,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'strip-exif',
 		presetId: null,
 		keywords: ['strip exif from jpg', 'remove exif from jpeg', 'clear jpg camera data'],
-		seoTitle: 'Strip EXIF Data from JPG',
+		seoTitle: 'Strip EXIF Data from JPG — Free, No Upload',
 		seoDescription:
 			'Remove all EXIF metadata from JPG files — camera model, date, GPS, software history. Byte-level removal, no re-encoding, 100% client-side, free.',
 	},
@@ -323,7 +331,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'strip-exif',
 		presetId: null,
 		keywords: ['remove metadata from png', 'strip png text chunks', 'clear png author data'],
-		seoTitle: 'Remove Metadata from PNG',
+		seoTitle: 'Remove Metadata from PNG — Free, No Upload',
 		seoDescription:
 			'Strip text, EXIF, and time chunks from PNG files. Byte-level removal, no re-encoding or quality loss, 100% client-side and free.',
 	},
@@ -336,7 +344,7 @@ export const intentRegistry: IntentRegistry = [
 			'strip gps from iphone photo',
 			'remove location before airdrop',
 		],
-		seoTitle: 'Remove Location Data from iPhone Photos',
+		seoTitle: 'Remove Location Data from iPhone Photos — Free',
 		seoDescription:
 			'Clear the hidden GPS location your iPhone bakes into every photo. Free, in-browser, no upload — scrub coordinates before you share.',
 	},
@@ -345,7 +353,7 @@ export const intentRegistry: IntentRegistry = [
 		toolId: 'strip-exif',
 		presetId: null,
 		keywords: ['scrub camera data from webp', 'remove exif from webp', 'strip webp xmp chunks'],
-		seoTitle: 'Scrub Camera Data from WebP',
+		seoTitle: 'Scrub Camera Data from WebP — Free, No Upload',
 		seoDescription:
 			'Remove EXIF and XMP chunks from WebP files before serving them on the web. Byte-level, no re-encoding, 100% client-side and free.',
 	},
@@ -370,9 +378,9 @@ export const intentRegistry: IntentRegistry = [
 		presetId: null,
 		keywords: ['convert heic to jpg', 'heic to jpg converter', 'change heic to jpg'],
 		seoTitle:
-			'Free HEIC to JPG Converter | Convert HEIC to JPG Online, 100% Private',
+			'HEIC to JPG Converter — Free & Private | BrowserPixels',
 		seoDescription:
-			'Convert HEIC to JPG free and 100% in your browser. No uploads, no sign-up. A private HEIC to JPG converter that also converts WebP to JPG instantly on iPhone and Windows.',
+			'Convert HEIC to JPG free, 100% in your browser. No uploads, no sign-up — works on iPhone, Windows and Mac. Open your iPhone photos anywhere.',
 	},
 	{
 		id: 'heic-to-png-convert',
@@ -380,9 +388,9 @@ export const intentRegistry: IntentRegistry = [
 		presetId: null,
 		keywords: ['convert heic to png', 'heic to png converter'],
 		seoTitle:
-			'Free HEIC to PNG Converter | Convert HEIC to PNG Online, Lossless & Private',
+			'HEIC to PNG Converter — Free & Lossless | BrowserPixels',
 		seoDescription:
-			'Convert HEIC to PNG free and 100% in your browser. Lossless HEIC to PNG conversion that preserves transparency. No uploads, no sign-up. Works on iPhone and Windows.',
+			'Convert HEIC to PNG free, 100% in your browser. Lossless, with transparency preserved. No uploads, no sign-up — works on iPhone and Windows.',
 	},
 	{
 		id: 'jpg-to-png-convert',

@@ -79,53 +79,20 @@ const targetLabel = resizer
 	: undefined;
 const compressorLabel = compressor?.presetLabel;
 
-// Per-page FAQs are derived from the use case so the FAQPage JSON-LD stays in
-// sync with the visible text. Keep these factual and tied to the preset.
-const faqs = isResizer
-	? [
-			{
-				question: `How do I resize an image to ${targetLabel}?`,
-				answer: `Drop your JPG, PNG, or WebP onto the tool above. It loads already set to ${targetLabel} for the "${useCase.title}" preset — just click Resize Image and download the result. Everything runs in your browser, so the file is never uploaded, and you can tweak the dimensions manually first if you need a different size.`,
-			},
-			{
-				question: 'Does this resizer upload my photo?',
-				answer: 'No. Resizing runs entirely on your device using the browser’s built-in Canvas API. Your image is decoded into memory, drawn onto a canvas at the target size, and re-exported — nothing is ever sent to a server. You can even use the tool offline once the page has loaded.',
-			},
-			{
-				question: `Is this ${useCase.title.toLowerCase()} tool free?`,
-				answer: 'Yes, completely — no sign-up, no watermark, no limit on how many images you resize. It runs in your browser so there is no server cost to recover with fees or usage caps.',
-			},
-		]
-	: isCompressor
-		? [
-				{
-					question: `How do I compress an image to "${useCase.title}"?`,
-					answer: `Drop your JPG, PNG, or WebP onto the tool above. It loads already set to the quality preset this page targets (${compressorLabel}) — just click to compress and download the lighter copy. Everything runs in your browser, so the file is never uploaded, and you can drag the quality slider to fine-tune the size/quality trade-off before compressing.`,
-				},
-				{
-					question: 'Does this image compressor upload my photos?',
-					answer: 'No. Compression runs entirely on your device using the browser’s built-in Canvas API. Your image is decoded into memory, redrawn onto a canvas, and re-exported at the quality you chose — nothing is ever sent to a server. You can even use it offline once the page has loaded.',
-				},
-				{
-					question: `Is this ${useCase.title.toLowerCase()} tool free?`,
-					answer: 'Yes, completely — no sign-up, no watermark, no limit on how many images you compress. It runs in your browser so there is no server cost to recover with fees or usage caps.',
-				},
-			]
-		: // isExif — no preset; the tool strips all metadata the same way
-			[
-				{
-					question: `How do I ${useCase.title.toLowerCase()}?`,
-					answer: `Drop your photo onto the tool above. It scans the file locally for EXIF, GPS, XMP, and IPTC metadata, lists whatever it found as tags, and produces a cleaned copy with that data removed. The image runs entirely in your browser — it is never uploaded — and the pixels are never re-encoded, so there is no quality loss.`,
-				},
-				{
-					question: 'Does removing metadata reduce image quality?',
-					answer: 'No. This tool edits the file at the byte level — it finds the exact metadata segments (EXIF, XMP, IPTC, PNG text chunks, WebP EXIF/XMP chunks) and cuts them out, leaving every pixel byte exactly as your camera produced it. That is different from tools that redraw your image onto a canvas and re-save it, which silently re-compresses JPEGs and visibly degrades quality.',
-				},
-				{
-					question: `Is this tool free?`,
-					answer: 'Yes, completely — no sign-up, no watermark, no limit on how many photos you clean. It runs in your browser so there is no server cost to recover with fees or file-count caps.',
-				},
-			];
+// FAQs come from the use-case row, not from this template.
+//
+// They used to be built here as template literals, which made them 90–97%
+// byte-identical across siblings (the EXIF family shared 168 of 173 words) and
+// produced ungrammatical questions, because `${useCase.title.toLowerCase()}`
+// rendered things like "Is this resize image for discord emoji tool free?" and
+// "How do I remove gps data from photos?". Worse, the same strings were
+// serialised into FAQPage JSON-LD below, so five URLs asserted essentially the
+// same structured data.
+//
+// Owning them per row means each page answers questions specific to its target.
+// The single array still feeds both the visible accordion and the JSON-LD, so
+// they cannot drift apart.
+const faqs = useCase.faqs;
 
 const SITE = 'https://browserpixels.com';
 const canonicalURL = new URL(`/${useCase.slug}/`, SITE).href;
@@ -251,17 +218,18 @@ const siblingList = isResizer ? siblingResizers : isCompressor ? siblingCompress
 			)}
 		</section>
 
-		<!-- Use-case copy -->
+		{/* Use-case copy. `copy` is an array of paragraphs owned entirely by the
+		    use-case row — there is deliberately no shared paragraph appended here
+		    any more. The previous hardcoded "runs entirely in your browser…"
+		    closer added 42–51 words that were identical on every sibling page,
+		    which inflated the shared-text ratio on pages whose unique copy was
+		    only ~54 words. The privacy claim it made is still stated once, in the
+		    badge above the tool. */}
 		<section class="mt-10">
 			<div class="space-y-4 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
-				<p>{useCase.copy}</p>
-				<p>
-					{isResizer
-						? 'The tool runs entirely in your browser using the Canvas API — your image is decoded locally, redrawn to the target size, and re-exported with one click. Nothing is uploaded, there’s no sign-up, and no watermark. That keeps it free and instant.'
-						: isCompressor
-							? 'The tool runs entirely in your browser using the Canvas API — your image is decoded locally, re-encoded at the chosen quality, and downloaded with one click. Nothing is uploaded, there’s no sign-up, and no watermark. That keeps it free and instant.'
-							: 'The tool runs entirely in your browser, parsing the actual file structure — JPEG markers, PNG chunks, or WebP RIFF chunks — and removing only the metadata-bearing segments. Nothing is uploaded, there’s no sign-up, and no watermark. Because the pixels are never re-encoded, the cleaned file stays at full original quality.'}
-				</p>
+				{useCase.copy.map((paragraph) => (
+					<p>{paragraph}</p>
+				))}
 			</div>
 		</section>
 

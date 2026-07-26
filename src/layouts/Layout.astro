@@ -24,19 +24,28 @@ interface Props {
 	appIdSlug?: string;
 }
 
+/**
+ * Defaults are deliberately SITE-level, not tool-level.
+ *
+ * They used to be the HEIC converter's copy, from when that was the only tool
+ * on the site. That made any page which forgot to pass `title` silently ship a
+ * duplicate of the HEIC page's title and description — a duplicate-content bug
+ * that would be invisible in review, because the page would look correct and
+ * only its <head> would be wrong. Generic defaults fail visibly instead.
+ */
 const {
-	title = 'Free HEIC to JPG Converter | Convert HEIC to JPG Online, 100% Private',
-	description = 'Convert HEIC to JPG free and 100% in your browser. No uploads, no sign-up. A private HEIC to JPG converter that also converts WebP to JPG instantly on iPhone and Windows.',
-	keywords = 'HEIC to JPG, convert HEIC to JPG, how to convert HEIC to JPG, HEIC to JPG converter, HEIC converter, how to change HEIC to JPG, how to convert HEIC to JPG on Windows, HEIC to JPG converter free, WebP to PNG, WebP to JPG, convert WebP to JPG, WebP to JPEG, WebP to JPG converter, WebP converter, convert to WebP, WebP file to JPG, .webp to JPG',
+	title = 'BrowserPixels — Free, Private Image Tools',
+	description = 'Free image tools that run entirely in your browser. Convert, compress, resize, and strip metadata from images with no uploads and no sign-up.',
+	keywords = 'image tools, image converter, compress image, resize image, remove exif, private image tools, no upload image editor',
 	canonicalPath = '/',
 	ogImage = '/web-app-manifest-512x512.png',
 	noindex = false,
-	appName = 'Free HEIC to JPG Converter',
-	appDescription = 'Free, 100% private HEIC to JPG converter that runs entirely in your browser. Convert HEIC to JPG and WebP to JPG with no uploads, no sign-up, and no watermarks. Works on iPhone and Windows.',
+	appName = 'BrowserPixels Image Tools',
+	appDescription = 'A suite of free, 100% client-side image tools — convert between formats, compress, resize, and strip EXIF metadata, all without uploading your images.',
 	appFeatureList = [
-		'Convert HEIC to JPG',
-		'WebP to JPG conversion',
-		'WebP to PNG conversion',
+		'Convert between image formats',
+		'Compress and resize images',
+		'Strip EXIF and GPS metadata',
 		'100% client-side processing',
 		'No uploads and no sign-up',
 		'Works offline after first load',
@@ -68,7 +77,9 @@ const ogImageURL = new URL(ogImage, SITE).href;
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="shortcut icon" href="/favicon.ico" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-		<meta name="apple-mobile-web-app-title" content="ImageConvert" />
+		{/* Home-screen label on iOS. Must match the brand used everywhere else —
+		    this previously read "ImageConvert", a name used nowhere on the site. */}
+		<meta name="apple-mobile-web-app-title" content="BrowserPixels" />
 		<link rel="manifest" href="/site.webmanifest" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
@@ -88,14 +99,14 @@ const ogImageURL = new URL(ogImage, SITE).href;
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonicalURL} />
 		<meta property="og:image" content={ogImageURL} />
-		<meta property="og:image:alt" content="HEIC to JPG converter — private, no uploads" />
+		<meta property="og:image:alt" content="BrowserPixels — free, private, in-browser image tools" />
 
 		{/* Twitter Card — summary_large_image renders a large preview image. */}
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImageURL} />
-		<meta name="twitter:image:alt" content="HEIC to JPG converter — private, no uploads" />
+		<meta name="twitter:image:alt" content="BrowserPixels — free, private, in-browser image tools" />
 
 		{/* JSON-LD structured data — a @graph describing the converter app and the
 		    organization behind it. Page-specific structured data (e.g. FAQPage) is

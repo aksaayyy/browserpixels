@@ -78,13 +78,57 @@ Action: `Managed Challenge`. Do NOT combine this with the probe-path Block
 rule above — keep them separate so you can disable the UA rule independently
 if it causes false positives.
 
+## Measured again: 2026-07-26
+
+A fresh 30-day Cloudflare traffic report says the problem got worse, not
+better, because the WAF rule above was never actually applied:
+
+| Metric | Value |
+| --- | --- |
+| Total requests | 14.9k |
+| Total visits | 1.3k |
+| **4xx responses** | **9.82k — 66% of all requests** (was 41%) |
+| Cache hit rate | 54.3% |
+
+The scanner signature is unmistakable in the same report: `curl/8.7.1` (1.27k
+requests), a literal `TLM-Audit-Scanner/1.0`, 1.22k requests with an empty
+user-agent, `/xmlrpc.php` in the top paths, individual IPs making 200–466
+requests each, and probe hostnames like `browserpixels.com:8443`,
+`browserpixels.com:8080`, `webmail.…`, `mail.…` and `secure.…`.
+
+Two things that report also settles:
+
+- **Googlebot is not being blocked.** It made ~304 requests and AppleBot ~379,
+  so crawling is healthy. Whatever else the noise costs, it is not costing
+  indexation.
+- **Real traffic is a small fraction of the graph.** 1.3k visits against 14.9k
+  requests means any conclusion drawn from raw request counts is mostly a
+  conclusion about bots.
+
+## Correction: `_headers` and `_redirects` ARE supported
+
+An earlier version of this document stated that Workers Static Assets does not
+honor a `public/_headers` file and that cache headers would require an edge
+Worker with `run_worker_first`. **That is no longer true**, and it was blocking
+two cheap fixes on a false premise:
+
+- **`public/_headers`** is parsed natively by Workers with static assets — up to
+  100 rules, 2,000 characters per line. Setting
+  `Cache-Control: public, max-age=31536000, immutable` on `/_astro/*` is a text
+  file, not a Worker.
+- **`public/_redirects`** is likewise supported — up to 2,000 static and 100
+  dynamic rules, with splat and placeholder support. So consolidating or moving
+  a URL is possible without a Worker, should the never-redirect policy in
+  `src/registries/urls.data.ts` ever need an exception.
+
+The caveat in both cases: these apply to *static asset* responses only, and are
+bypassed for anything served by Worker code.
+
 ## What is intentionally NOT done yet
 
-- **Cache headers on `/_astro/*` and HTML.** Workers Static Assets does **not**
-  honor a `public/_headers` file (that's a Cloudflare Pages concept). Raising
-  the edge cache TTL on fingerprinted assets requires a minimal edge Worker
-  with `run_worker_first` that sets `Cache-Control: public, max-age=31536000,
-  immutable` on `/_astro/*` and `max-age=0, must-revalidate` on HTML. That was
-  deferred deliberately until the 4xx fix above lands and analytics are
-  re-measured — a chunk of the low cache-hit rate is expected to be the
-  scanner-404 dilution the WAF rule removes, not a cache-config problem.
+- **The WAF custom rule above.** Still a manual dashboard step, still unapplied,
+  and now demonstrably the largest single distortion in the site's analytics.
+- **Cache headers on `/_astro/*` and HTML.** Now known to be a `public/_headers`
+  file rather than a Worker. Worth doing after the WAF rule, so the cache-hit
+  rate can be measured against real traffic rather than against a denominator
+  inflated by uncacheable scanner 404s.

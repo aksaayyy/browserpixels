@@ -1,8 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { requireRoute } from '../registries/resolver';
 import MetadataStripper from '../components/MetadataStripper.tsx';
 import ThemeToggle from '../components/ThemeToggle.tsx';
 import { exifUseCases } from '../data/exif-use-cases';
+
+/* Registry-governed page: identity and SEO copy come from the intent bound to
+   this route in src/registries/, not from literals here. requireRoute throws at
+   build time if that binding goes missing.
+
+   This page was the one route whose registry row was never actually read — it
+   hardcoded its title while urls.data.ts happily pointed an intent at it, so
+   the registry quietly stopped being the source of truth for it and nothing
+   noticed. Validator Rule 11 now catches that class of drift. */
+const route = requireRoute('remove-exif-metadata');
 
 const faqs = [
 	{
@@ -37,8 +48,8 @@ const faqs = [
 ---
 
 <Layout
-	title="Remove EXIF & GPS Metadata from Photos — Free, Private, No Upload"
-	description="Strip EXIF, GPS location, and hidden metadata from JPG, PNG, and WebP photos for free, 100% in your browser. No uploads, no quality loss, no sign-up."
+	title={route.seoTitle}
+	description={route.seoDescription}
 	keywords="remove exif data, remove gps data from photo, strip metadata from photo, exif remover, metadata remover, remove exif online free, delete gps location photo, exif stripper, remove metadata from photo before posting"
 	canonicalPath="/remove-exif-metadata"
 	ogImage="/web-app-manifest-512x512.png"

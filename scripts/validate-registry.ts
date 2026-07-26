@@ -26,12 +26,19 @@
  *  8. No two intents share a keyword string.
  *  9. Every intent has at least one URL row (no intent without an address).
  * 10. Every preset has exactly one version marked active.
+ * 11. Every registered canonicalRoute is actually consumed by a page.
  */
+
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { urlRegistry } from '../src/registries/urls.data';
 import { intentRegistry } from '../src/registries/intents.data';
 import { toolRegistry } from '../src/registries/tools.data';
 import { presetRegistry } from '../src/registries/presets.data';
+import { resizeUseCases } from '../src/data/resize-use-cases';
+import { compressUseCases } from '../src/data/compress-use-cases';
+import { exifUseCases } from '../src/data/exif-use-cases';
 
 /**
  * Collect every violation, then fail once with an aggregated report. Failing on
@@ -217,6 +224,49 @@ function validate(): string[] {
 				`[Rule 10] Preset "${preset.id}" has ${active.length} versions marked active (expected exactly 1)${
 					active.length > 1 ? ` — versions ${active.map((v) => v.version).join(', ')}` : ''
 				}.`
+			);
+		}
+	}
+
+	/**
+	 * Rule 11 — a registered route must actually be read by a page.
+	 *
+	 * Rule 9 catches an intent with no URL. Nothing caught the inverse: a URL
+	 * row pointing at a page that never consults the registry. That is not
+	 * hypothetical — /remove-exif-metadata sat like that, with a full intent row
+	 * supplying a title and description while the page hardcoded its own. The
+	 * registry silently stopped being the source of truth for that route and no
+	 * check noticed, which is precisely the failure mode this whole layer exists
+	 * to prevent.
+	 *
+	 * A route counts as consumed if either:
+	 *   - a page calls requireRoute('<slug>') or resolveRoute('<slug>'), or
+	 *   - the slug appears in one of the use-case data files, which is how
+	 *     [slug].astro generates its pages (it resolves by useCase.slug rather
+	 *     than by a literal, so there is no string in the source to grep for).
+	 */
+	const pagesDir = fileURLToPath(new URL('../src/pages', import.meta.url));
+	const pageSources = readdirSync(pagesDir, { recursive: true, encoding: 'utf8' })
+		.filter((f) => typeof f === 'string' && (f.endsWith('.astro') || f.endsWith('.tsx')))
+		.map((f) => readFileSync(`${pagesDir}/${f}`, 'utf8'))
+		.join('\n');
+
+	const consumed = new Set<string>([
+		...resizeUseCases.map((u) => u.slug),
+		...compressUseCases.map((u) => u.slug),
+		...exifUseCases.map((u) => u.slug),
+		// Literal slugs passed to the resolver from a standalone page.
+		...Array.from(
+			pageSources.matchAll(/(?:requireRoute|resolveRoute)\(\s*['"]([^'"]+)['"]/g),
+			(m) => m[1]
+		),
+	]);
+
+	for (const url of urlRegistry) {
+		const slug = url.canonicalRoute.replace(/^\//, '');
+		if (!consumed.has(slug)) {
+			errors.push(
+				`[Rule 11] canonicalRoute "${url.canonicalRoute}" (intent "${url.intentId}") is registered but no page reads it — no requireRoute("${slug}") call and no matching use-case row. Its registry copy is dead data: either wire the page to the registry or remove the row.`
 			);
 		}
 	}
