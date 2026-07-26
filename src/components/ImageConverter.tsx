@@ -3,6 +3,12 @@ import JSZip from 'jszip';
 // heic2any references `window` at module top level, so we dynamic-import it
 // on the client only — statically importing it breaks Astro's SSR pre-render.
 
+/* Output format the converter targets. JPEG flattens transparency against a
+   white background (JPG has no alpha channel); PNG keeps the canvas transparent
+   so the source alpha survives into the output. Defaults to JPEG so the
+   existing HEIC→JPG page is unaffected when the prop is omitted. */
+export type OutputFormat = 'jpeg' | 'png';
+
 type FileStatus = 'pending' | 'converting' | 'done' | 'error';
 
 interface ConvertedImage {
@@ -11,7 +17,7 @@ interface ConvertedImage {
   outputName: string;
   status: FileStatus;
   errorMessage?: string;
-  blob?: Blob; // the converted JPEG blob
+  blob?: Blob; // the converted output blob
   outputUrl?: string; // object URL for download
   originalSize: number;
   outputSize: number;
@@ -53,11 +59,15 @@ function makeId(): string {
   return `${Date.now().toString(36)}-${Math.floor(performance.now() * 1000).toString(36)}`;
 }
 
-/** Convert any image the browser can decode to a JPEG blob via canvas. */
-function canvasToJpeg(file: File): Promise<Blob> {
+/** Decode any image the browser can read (or a HEIC blob already turned into
+ *  a decodable image blob via heic2any) and re-encode it through a canvas.
+ *  `outputFormat` controls the MIME + extension and whether transparency is
+ *  preserved: JPEG flattens against a white fill (no alpha), PNG leaves the
+ *  canvas transparent so the source alpha survives. */
+function canvasConvert(blob: Blob, outputFormat: OutputFormat): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(blob);
 
     img.onload = () => {
       try {
@@ -69,18 +79,23 @@ function canvasToJpeg(file: File): Promise<Blob> {
           reject(new Error('Could not get canvas context'));
           return;
         }
-        // White background so transparent PNG/WebP don't go black as JPEG.
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // White background ONLY for JPEG: JPG has no alpha, so transparent
+        // areas would otherwise render black. PNG keeps the canvas transparent
+        // so the source alpha channel is preserved into the output.
+        if (outputFormat === 'jpeg') {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
         ctx.drawImage(img, 0, 0);
+        const mimeType = outputFormat === 'png' ? 'image/png' : 'image/jpeg';
         canvas.toBlob(
-          (blob) => {
+          (out) => {
             URL.revokeObjectURL(url);
-            if (blob) resolve(blob);
+            if (out) resolve(out);
             else reject(new Error('Canvas toBlob returned null'));
           },
-          'image/jpeg',
-          JPEG_QUALITY
+          mimeType,
+          JPEG_QUALITY // ignored by PNG encoder, harmless
         );
       } catch (err) {
         URL.revokeObjectURL(url);
@@ -97,13 +112,19 @@ function canvasToJpeg(file: File): Promise<Blob> {
   });
 }
 
-/** Pass-through for already-supported JPG. PNG → JPEG via canvas. */
-async function convertImage(file: File): Promise<Blob> {
+/** Pass-through for already-supported JPG. PNG/WebP/etc → re-encoded via canvas. */
+async function convertImage(file: File, outputFormat: OutputFormat): Promise<Blob> {
   if (isHeic(file)) {
-    // Lazy-load heic2any so it never touches the server / build.
+    // Lazy-load heic2any so it never touches the server / build. Decode the
+    // HEIC directly to the TARGET format so the alpha channel is only dropped
+    // when we actually want JPEG — decoding to JPEG then re-encoding as PNG
+    // would bake in a white/black flatten and throw away transparency before
+    // the PNG step ever saw it. The decoded blob is returned straight to the
+    // user; for PNG that means heic2any emits a lossless PNG with the source
+    // alpha intact, and we never flatten it via a white canvas fill.
     const { default: heic2any } = await import('heic2any');
-    // heic2any returns Blob | Blob[]; we always ask for a single blob.
-    const result = await heic2any({ blob: file, toType: 'image/jpeg', quality: JPEG_QUALITY });
+    const toType = outputFormat === 'png' ? 'image/png' : 'image/jpeg';
+    const result = await heic2any({ blob: file, toType, quality: JPEG_QUALITY });
     if (Array.isArray(result)) {
       // Multiple images in one HEIF container — take the first.
       return result[0] as Blob;
@@ -112,27 +133,34 @@ async function convertImage(file: File): Promise<Blob> {
   }
 
   if (isWebp(file)) {
-    return canvasToJpeg(file);
+    return canvasConvert(file, outputFormat);
   }
 
   const ext = file.name.toLowerCase().split('.').pop() ?? '';
-  if (ext === 'jpg' || ext === 'jpeg' || file.type === 'image/jpeg') {
-    // Already JPG — pass straight through.
+
+  // If the source already matches the target format exactly, pass straight
+  // through — avoids a needless re-encode round trip (and a needless change
+  // to transparency/file size) when e.g. a PNG is requested as PNG.
+  if (outputFormat === 'jpeg' && (ext === 'jpg' || ext === 'jpeg' || file.type === 'image/jpeg')) {
+    return file;
+  }
+  if (outputFormat === 'png' && (ext === 'png' || file.type === 'image/png')) {
     return file;
   }
 
-  if (ext === 'png' || file.type === 'image/png') {
-    return canvasToJpeg(file);
+  if (ext === 'jpg' || ext === 'jpeg' || ext === 'png') {
+    return canvasConvert(file, outputFormat);
   }
 
   // Fallback: try canvas decode for anything else accepted.
-  return canvasToJpeg(file);
+  return canvasConvert(file, outputFormat);
 }
 
-function toJpgName(originalName: string): string {
+function toOutputName(originalName: string, outputFormat: OutputFormat): string {
   const dot = originalName.lastIndexOf('.');
   const base = dot > 0 ? originalName.slice(0, dot) : originalName;
-  return `${base}.jpg`;
+  const ext = outputFormat === 'png' ? 'png' : 'jpg';
+  return `${base}.${ext}`;
 }
 
 function formatBytes(bytes: number): string {
@@ -141,7 +169,7 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export default function ImageConverter() {
+export default function ImageConverter({ outputFormat = 'jpeg' }: { outputFormat?: OutputFormat }) {
   const [items, setItems] = useState<ConvertedImage[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -198,7 +226,7 @@ export default function ImageConverter() {
     const pending: ConvertedImage[] = incoming.map((file) => ({
       id: makeId(),
       originalName: file.name,
-      outputName: toJpgName(file.name),
+      outputName: toOutputName(file.name, outputFormat),
       status: 'converting',
       originalSize: file.size,
       outputSize: 0,
@@ -215,7 +243,7 @@ export default function ImageConverter() {
       const meta = pending[i];
       const stopTick = tickProgress(meta.id);
       try {
-        const blob = await convertImage(file);
+        const blob = await convertImage(file, outputFormat);
         const outputUrl = URL.createObjectURL(blob);
         setItems((prev) =>
           prev.map((it) =>
@@ -249,7 +277,7 @@ export default function ImageConverter() {
       }
     }
     setBusy(false);
-  }, []);
+  }, [outputFormat]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) processFiles(e.target.files);

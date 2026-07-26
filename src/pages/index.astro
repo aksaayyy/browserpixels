@@ -1,58 +1,184 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ImageConverter from '../components/ImageConverter.tsx';
 import ThemeToggle from '../components/ThemeToggle.tsx';
-// Layout defaults (title/description/appName/etc.) already describe this
-// page's HEIC/WebP converter, so no props are passed here except the id slug
-// used to keep this page's JSON-LD @id distinct from other tool pages.
 
-/* Single source of truth for the FAQ: this array renders BOTH the visible
-   accordion below and the FAQPage JSON-LD schema, so the structured data can
-   never drift from the on-page text (Google requires them to match for rich
-   results, and penalises mismatches). */
-const faqs = [
+/* The homepage is now a hub: a directory of free, 100% client-side image
+   tools. Each tool lives on its own dedicated route (which keeps its own SEO
+   equity at its own canonical URL), and this page links out to them. */
+
+/* Featured card — the headline tool. Renders visually distinct from the rest.
+   `isLive: false` would render it as a non-clickable "Coming Soon" card. */
+const featured = {
+	href: '/convert-heic-to-jpg',
+	title: 'HEIC to JPG',
+	tagline: 'Turn iPhone HEIC photos into universal JPGs — 100% in your browser.',
+	notes: 'Also converts WebP to JPG. No uploads, no sign-up, no watermarks.',
+	icon: 'shield',
+	isLive: true,
+};
+
+/* Canonical origin — mirrors SITE in Layout.astro / astro.config.mjs.
+   Used to build absolute URLs for the ItemList JSON-LD. */
+const SITE = 'https://browserpixels.com';
+
+/* Secondary tools — each links to its own dedicated route.
+   `isLive: false` marks tools that have no route yet; those render as
+   non-clickable "Coming Soon" cards so we never link to a 404. */
+const tools = [
 	{
-		question: 'How do I convert HEIC to JPG?',
-		answer: 'Drag a HEIC file onto the converter above (or click to browse), and the tool reads it in your browser and re-encodes it as a standard JPG. The whole process runs client-side using JavaScript and WebAssembly, so your photo never leaves your device. Save the resulting JPG and open it on any Windows PC, Android phone, or browser.',
+		href: '/convert-webp-to-jpg',
+		title: 'WebP to JPG',
+		tagline: 'Convert modern WebP images into universally compatible JPGs.',
+		icon: 'webp',
+		isLive: true,
 	},
 	{
-		question: 'Is it safe to convert HEIC files online?',
-		answer: 'Yes. Our HEIC to JPG converter runs entirely client-side in your browser. Your HEIC files are decoded and re-encoded as JPG on your own device, so they are never transmitted over the internet. There is no server-side processing, no temporary storage, and no third party that can access your photos.',
+		href: '/convert-webp-to-png',
+		title: 'WebP to PNG',
+		tagline: 'Lossless WebP to PNG conversion — every pixel preserved.',
+		icon: 'webp',
+		isLive: true,
 	},
 	{
-		question: 'How do I convert HEIC to JPG on Windows?',
-		answer: 'Windows does not open HEIC natively without codecs from the Microsoft Store. Open this page in any Windows browser, drop in your HEIC photos, and download universal JPG files you can open immediately on any Windows PC, Android device, or web browser without installing extra software.',
+		href: '/convert-png-to-jpg',
+		title: 'PNG to JPG',
+		tagline: 'Flatten transparency and shrink PNGs into JPG files.',
+		icon: 'swap',
+		isLive: true,
 	},
 	{
-		question: 'Is this HEIC to JPG converter free?',
-		answer: 'Yes, completely. The HEIC to JPG converter is free with no hidden fees, no sign-up, no watermarks, and no limits on the number of images you can convert. It is supported by ads on the page, never by selling your data.',
+		href: '/convert-jpg-to-png',
+		title: 'JPG to PNG',
+		tagline: 'Re-encode JPG images as lossless PNG, right in your browser.',
+		icon: 'swap',
+		isLive: true,
 	},
 	{
-		question: 'How do I convert HEIC to JPG on iPhone?',
-		answer: 'On an iPhone, open this page in Safari, tap the converter to pick a photo from your library (or the Files app), and the image is decoded and re-encoded as JPG entirely on the device. Nothing is uploaded, and you can save the finished JPG straight back to Photos or share it as usual.',
+		href: '/compress-image',
+		title: 'Compress Image',
+		tagline: 'Shrink JPG, PNG, and WebP file sizes with no visible quality loss.',
+		icon: 'compress',
+		isLive: true,
 	},
 	{
-		question: 'Can I convert multiple HEIC files at once?',
-		answer: 'Yes. Drop several images onto the converter at the same time and each one is decoded and re-encoded locally, one after another. Because there is no server, you are not capped by a per-day quota the way free server-based converters often limit you.',
+		href: '/resize-image',
+		title: 'Resize Image',
+		tagline: 'Resize images to exact pixel dimensions, locally and privately.',
+		icon: 'resize',
+		isLive: true,
 	},
 	{
-		question: 'How do I convert WebP to JPG without losing quality?',
-		answer: 'Drop your WebP file onto the converter and it decodes the image in your browser and re-encodes it as a high-quality JPG. Because the conversion happens locally at full resolution, there is no server-side compression step, so the only quality loss comes from the standard JPG encoding itself. Choose a high quality setting if available to minimize any visible artifacts.',
+		href: '/remove-exif-metadata',
+		title: 'Remove EXIF Metadata',
+		tagline: 'Strip hidden GPS, EXIF, and camera metadata before you share.',
+		icon: 'shield',
+		isLive: true,
 	},
 	{
-		question: 'Does this tool upload my photos to a server?',
-		answer: 'No. The converter performs 100% of its work inside your browser. When you select an image, it is read into memory locally and processed there; nothing is ever sent to a server. You can even use the tool offline once the page has loaded.',
+		href: '/convert-heic-to-png',
+		title: 'HEIC to PNG',
+		tagline: 'Lossless HEIC to PNG conversion with full transparency support.',
+		icon: 'webp',
+		isLive: true,
+	},
+	{
+		href: '/convert-avif-to-jpg',
+		title: 'AVIF to JPG',
+		tagline: 'Open modern AVIF files anywhere by converting them to JPG.',
+		icon: 'webp',
+		isLive: true,
+	},
+	{
+		href: '/convert-avif-to-png',
+		title: 'AVIF to PNG',
+		tagline: 'Lossless AVIF to PNG conversion with transparency preserved.',
+		icon: 'webp',
+		isLive: true,
+	},
+	{
+		href: '/convert-jpg-to-webp',
+		title: 'JPG to WebP',
+		tagline: 'Cut photo file sizes 25–35% by converting JPG to WebP.',
+		icon: 'swap',
+		isLive: true,
+	},
+	{
+		href: '/convert-png-to-webp',
+		title: 'PNG to WebP',
+		tagline: 'Shrink PNGs 60–90% as WebP — transparency preserved.',
+		icon: 'swap',
+		isLive: true,
+	},
+	{
+		href: '/convert-to-gif',
+		title: 'Image to GIF',
+		tagline: 'Turn a sequence of images into an animated GIF, in-browser.',
+		icon: 'gif',
+		isLive: true,
 	},
 ];
+
+/* ItemList JSON-LD — tells Google the homepage is a directory of tools.
+   Lists only the tools that are live and linked (coming-soon tools are
+   intentionally excluded — they have no canonical URL to point at). */
+const liveTools = tools.filter((t) => t.isLive);
+const itemListJsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'ItemList',
+	itemListElement: [
+		{
+			'@type': 'ListItem',
+			position: 1,
+			name: featured.title,
+			url: new URL(featured.href, SITE).href,
+		},
+		...liveTools.map((tool, index) => ({
+			'@type': 'ListItem',
+			position: index + 2,
+			name: tool.title,
+			url: new URL(tool.href, SITE).href,
+		})),
+	],
+};
+
+/* Inline SVG icons keyed by the `icon` field above. Kept small and consistent
+   (24x24, currentColor, 1.8 stroke) so cards render as one system. */
+const icons: Record<string, string> = {
+	shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" />',
+	webp: '<rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" />',
+	swap: '<path d="M17 1l4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" /><path d="M7 23l-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" />',
+	compress:
+		'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />',
+	resize:
+		'<path d="M15 3h6v6" /><path d="M9 21H3v-6" /><path d="M21 3l-7 7" /><path d="M3 21l7-7" />',
+	gif: '<rect x="2" y="4" width="20" height="16" rx="2" /><path d="M10 9l5 3-5 3z" />',
+};
 ---
 
-<Layout>
+<Layout
+	title="Free Image Converter & Tools — Private, 100% In-Browser | BrowserPixels"
+	description="Free, 100% private image tools that run entirely in your browser. Convert HEIC to JPG, WebP to JPG/PNG, PNG/JPG, compress and resize images, and strip EXIF metadata — no uploads, no sign-up."
+	canonicalPath="/"
+	appName="BrowserPixels Image Tools"
+	appDescription="A directory of free, 100% client-side image tools — convert formats, compress, resize, and strip EXIF metadata, all without uploading your photos."
+	appFeatureList={[
+		'HEIC to JPG conversion',
+		'WebP to JPG and WebP to PNG',
+		'PNG to JPG and JPG to PNG',
+		'Image compression and resizing',
+		'EXIF/GPS metadata stripping',
+		'100% client-side — nothing uploaded',
+	]}
+	appIdSlug="tools-hub"
+>
 	<!-- Dark mode toggle — fixed top-right, above all content -->
 	<div class="fixed right-4 top-4 z-50 sm:right-6 sm:top-6">
 		<ThemeToggle client:load />
 	</div>
 
-	<main class="mx-auto flex min-h-screen max-w-3xl flex-col px-5 py-14 transition-colors duration-300 sm:py-20">
+	<main class="mx-auto flex min-h-screen max-w-5xl flex-col px-5 py-16 transition-colors duration-300 sm:py-20">
+		{/* ItemList JSON-LD — declares this page as a directory of tools. */}
+		<script type="application/ld+json" set:html={JSON.stringify(itemListJsonLd)} />
 		<!-- Hero -->
 		<section class="flex flex-col items-center text-center">
 			<div class="mb-6 flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-medium text-emerald-700 transition-colors duration-300 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
@@ -60,41 +186,123 @@ const faqs = [
 				100% Private · Nothing leaves your device
 			</div>
 
-			<!-- Privacy shield icon — emerald tile that lifts in dark mode -->
-			<div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500 shadow-lg shadow-emerald-500/25 transition-colors duration-300 dark:bg-emerald-400 dark:shadow-emerald-500/40">
-				<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-					<path d="M9 12l2 2 4-4" />
-				</svg>
-			</div>
-
-			<h1 class="mt-6 text-3xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-4xl">
-				Free HEIC to JPG Converter
+			<h1 class="bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 bg-clip-text text-4xl font-bold tracking-tight text-transparent transition-colors duration-300 sm:text-5xl dark:from-emerald-400 dark:via-teal-400 dark:to-emerald-500">
+				Free Image Tools
 			</h1>
-			<p class="mt-3 max-w-xl text-base text-neutral-500 transition-colors duration-300 dark:text-slate-400 sm:text-lg">
-				Convert HEIC to JPG instantly, 100% in your browser. A private HEIC to JPG converter that also turns WebP to JPG — your photos never leave your device.
+			<p class="mt-4 max-w-xl text-base text-neutral-500 transition-colors duration-300 dark:text-slate-400 sm:text-lg">
+				Convert, compress, resize, and clean up images — entirely in your browser. No uploads, no sign-up, and no watermarks. Pick a tool below to get started.
 			</p>
 		</section>
 
-		<!-- Tool card -->
-		<section class="mt-10 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-7">
-			<ImageConverter client:only="react" />
+		{/* Featured tool — the headline HEIC converter, visually distinct.
+		    Spans two columns on desktop so it reads as the headline tool. */}
+		<section class="mt-12">
+			<a
+				href={featured.href}
+				class="group block rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-100 via-emerald-50 to-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-2 dark:border-emerald-700 dark:from-emerald-900/60 dark:via-emerald-950/40 dark:to-slate-800 dark:hover:border-emerald-500 dark:hover:shadow-emerald-500/10 sm:p-8"
+			>
+				<div class="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+					<span
+						aria-hidden="true"
+						class="flex h-16 w-16 flex-none items-center justify-center rounded-2xl bg-emerald-500 shadow-lg shadow-emerald-500/25 transition-transform duration-300 group-hover:scale-105 dark:bg-emerald-400 dark:shadow-emerald-500/40"
+					>
+						<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[featured.icon]} />
+					</span>
+					<div class="flex-1 text-left">
+						<div class="flex items-center gap-2">
+							<span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white transition-colors duration-300 dark:bg-emerald-500">Featured</span>
+							<h2 class="text-xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-2xl">
+								{featured.title}
+							</h2>
+						</div>
+						<p class="mt-2 text-sm text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
+							{featured.tagline}
+						</p>
+						<p class="mt-1.5 text-xs text-neutral-500 transition-colors duration-300 dark:text-slate-400">
+							{featured.notes}
+						</p>
+					</div>
+					<svg class="hidden h-6 w-6 flex-none text-emerald-600 transition-transform duration-300 group-hover:translate-x-1 dark:text-emerald-400 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="5" y1="12" x2="19" y2="12" />
+						<polyline points="12 5 19 12 12 19" />
+					</svg>
+				</div>
+			</a>
 		</section>
 
-		<!-- Cross-link to the metadata stripper + resizer -->
-		<section class="mt-6 space-y-2">
-			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
-				<span>Sharing the photo afterward?</span>
-				<a href="/remove-exif-metadata" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Strip hidden GPS/EXIF data before you post it →</a>
+		{/* Tool directory — searchable grid of secondary tool cards. */}
+		<section class="mt-6">
+			<div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+				<h2 class="sr-only">All image tools</h2>
+				<div class="relative w-full sm:max-w-xs">
+					<label for="toolSearch" class="sr-only">Search tools</label>
+					<svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 dark:text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="11" cy="11" r="8" />
+						<line x1="21" y1="21" x2="16.65" y2="16.65" />
+					</svg>
+					<input
+						type="text"
+						id="toolSearch"
+						placeholder="Search tools..."
+						autocomplete="off"
+						class="w-full rounded-xl border border-neutral-200 bg-white py-2.5 pl-9 pr-3 text-sm text-neutral-900 shadow-sm transition-colors duration-300 placeholder:text-neutral-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-emerald-500"
+					/>
+				</div>
+				<p id="toolCount" class="text-xs text-neutral-400 transition-colors duration-300 dark:text-slate-500" aria-live="polite"></p>
 			</div>
-			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
-				<span>Need it at specific dimensions?</span>
-				<a href="/resize-image" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Resize your image here →</a>
-			</div>
+
+			<ul class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{tools.map((tool) => (
+					<li class="tool-card" data-tool-title={tool.title.toLowerCase()} data-live={tool.isLive ? 'true' : 'false'}>
+						{tool.isLive ? (
+							<a
+								href={tool.href}
+								class="group flex h-full flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-emerald-500 dark:hover:shadow-emerald-500/10 sm:p-6"
+							>
+								<div class="flex items-center gap-3">
+									<span aria-hidden="true" class="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 transition-colors duration-300 group-hover:bg-emerald-50 group-hover:text-emerald-600 dark:bg-slate-900 dark:text-slate-200 dark:group-hover:bg-emerald-950 dark:group-hover:text-emerald-400">
+										<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[tool.icon]} />
+									</span>
+									<h3 class="text-base font-semibold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-lg">
+										{tool.title}
+									</h3>
+									<svg class="ml-auto h-5 w-5 flex-none text-neutral-400 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-emerald-600 dark:group-hover:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<line x1="5" y1="12" x2="19" y2="12" />
+										<polyline points="12 5 19 12 12 19" />
+									</svg>
+								</div>
+								<p class="text-sm leading-relaxed text-neutral-500 transition-colors duration-300 dark:text-slate-400">
+									{tool.tagline}
+								</p>
+							</a>
+						) : (
+							<div
+								aria-disabled="true"
+								class="relative flex h-full cursor-not-allowed flex-col gap-3 rounded-2xl border border-dashed border-neutral-300 bg-slate-50 p-5 opacity-70 transition-colors duration-300 sm:p-6 dark:border-slate-600 dark:bg-slate-800/60"
+							>
+								<span class="absolute right-3 top-3 rounded bg-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 transition-colors duration-300 dark:bg-slate-700 dark:text-slate-300">
+									Coming Soon
+								</span>
+								<div class="flex items-center gap-3">
+									<span aria-hidden="true" class="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-neutral-100 text-neutral-400 dark:bg-slate-900 dark:text-slate-500">
+										<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[tool.icon]} />
+									</span>
+									<h3 class="text-base font-semibold tracking-tight text-neutral-700 transition-colors duration-300 dark:text-slate-300 sm:text-lg">
+										{tool.title}
+									</h3>
+								</div>
+								<p class="text-sm leading-relaxed text-neutral-500 transition-colors duration-300 dark:text-slate-400">
+									{tool.tagline}
+								</p>
+							</div>
+						)}
+					</li>
+				))}
+			</ul>
 		</section>
 
-		<!-- Trust signals -->
-		<section class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
+		{/* Trust signals — what every tool here has in common. */}
+		<section class="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-3">
 			<div class="flex flex-col items-center gap-1.5 text-center transition-colors duration-300 sm:items-start sm:text-left">
 				<span class="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 transition-colors duration-300 dark:bg-slate-800 dark:text-slate-200">
 					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -128,107 +336,52 @@ const faqs = [
 			</div>
 		</section>
 
-		{/* SEO content about the tool — answers "what is this and why use it" while
-		    naturally covering the main and supporting keywords. Visible, crawlable
-		    text, not keyword-stuffed. */}
-		<section class="mt-16 space-y-10">
-			<div class="prose-invert">
-				<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
-					About this HEIC to JPG converter
-				</h2>
-				<div class="mt-4 space-y-4 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
-					<p>
-						Our free HEIC to JPG converter turns iPhone's high-efficiency HEIC photos into universally compatible JPG files — entirely inside your browser. If you have ever searched "how to convert HEIC to JPG" after transferring photos off your phone, you already know the friction: half the results demand that you upload your images to a server. This HEIC converter takes the opposite approach. There is no upload step, no account, and no waiting in a queue. You drop in a file and the conversion runs on your own CPU, so it is finished in the time it takes the page to react.
-					</p>
-					<p>
-						That privacy guarantee is the core of the tool, but it is also what makes it fast. Because nothing travels across the network, the only limit on speed is your own hardware. Learning how to change HEIC to JPG should not mean handing your family photos to a stranger's server. Here, the HEIC to JPG converter decodes the file locally with JavaScript and WebAssembly, re-encodes the pixel data as a standard JPG, and hands it straight back to you to download. A HEIC to JPG converter free of limits, watermarks, and sign-up walls is genuinely hard to find — most "free" tools quietly cap file size or batch count to keep their hosting bill down. This one simply does not, because there is no server bill to pay.
-					</p>
-					<p>
-						If you are wondering how to convert HEIC to JPG on Windows, the answer is the same. Windows does not open HEIC out of the box — you either install codecs from the Microsoft Store or convert the files. Pasting a folder of iPhone photos into a browser on any Windows PC and clicking "convert" is by far the simplest path, and the resulting JPGs open on Windows, Android, macOS, and every web browser without any extra software.
-					</p>
-					<p>
-						Conversion quality matters as much as convenience. Because this HEIC to JPG converter decodes the original image at full resolution before re-encoding, you keep the detail your camera captured — there is no aggressive downscaling or extra compression pass layered on top. The only quality loss is the unavoidable one built into JPG itself, and for most photos that is invisible to the eye. The same is true on the WebP side: when you convert a WebP file to JPG, the decoded pixels are re-encoded cleanly, so a WebP to JPG converter built for speed does not have to sacrifice fidelity. Converting WebP to PNG is the right move when you need every pixel preserved, since PNG is lossless and the round trip adds no compression artifacts at all.
-					</p>
-					<p>
-						The same engine doubles as a complete WebP converter. Modern websites frequently serve images as WebP because it compresses well, but many editing tools and older devices still prefer JPG or PNG. Use it to convert a WebP file to JPG, or convert to WebP when you want the smaller file size for the web. Prefer the classic extension? The WebP to JPEG path produces the same image with a <code class="rounded bg-neutral-100 px-1 py-0.5 text-xs dark:bg-slate-800">.jpg</code> file your apps already recognize, so a dragging a <code class="rounded bg-neutral-100 px-1 py-0.5 text-xs dark:bg-slate-800">.webp</code> to JPG conversion is just as easy. A dedicated WebP to JPG converter and WebP converter in one tool means a single bookmark covers every direction: WebP to JPG, .webp to JPG, or back to WebP.
-					</p>
-					<p>
-						The tool is also built for real-world workflows, not single-file demos. Dropping in several images at once works the same way as one — each file is decoded and re-encoded locally, in turn, so you can move a whole batch of HEIC photos to JPG without sitting through uploads or hitting a per-day cap that free server-based converters love to enforce. Even if you only ever convert one photo at a time, the absence of a queue, a sign-in, or a waiting screen is the difference between a chore and a non-event.
-					</p>
-				</div>
+		{/* About the hub — SEO content that frames the directory for crawlers. */}
+		<section class="mt-16 space-y-6">
+			<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
+				Free image tools, all private
+			</h2>
+			<div class="space-y-4 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
+				<p>
+					Every tool on this page runs entirely in your browser. When you drop in a file, it is read into your own device's memory, processed on your own CPU, and handed straight back to you to download — nothing is ever uploaded to a server. That makes every conversion private and instant, with no queue, no sign-up, and no file-size limits imposed by someone else's hosting bill.
+				</p>
+				<p>
+					Pick the tool for the job: convert <a href="/convert-heic-to-jpg" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">HEIC to JPG</a> for iPhone photos that won't open on Windows, swap between <a href="/convert-webp-to-jpg" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">WebP and JPG</a> or <a href="/convert-webp-to-png" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">WebP and PNG</a>, move between <a href="/convert-png-to-jpg" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">PNG and JPG</a> in either direction, then <a href="/compress-image" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">compress</a> or <a href="/resize-image" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">resize</a> the result — and strip the hidden GPS and EXIF data with the <a href="/remove-exif-metadata" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">metadata remover</a> before you share it.
+				</p>
 			</div>
 		</section>
 
-		{/* How it Works + FAQ — SEO content below the tool. The visible text mirrors
-		    the JSON-LD FAQ schema in Layout.astro so the structured data is backed by
-		    real, crawlable content (required for rich results and AdSense). */}
-		<section class="mt-16 space-y-10">
-			<!-- How it works -->
-			<div>
-				<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
-					How it works
-				</h2>
-				<div class="mt-4 space-y-4 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
-					<p>
-						Using the converter is a three-step process that happens entirely inside your browser. First, drag a HEIC or WebP file onto the tool above (or click to browse and select one from your device). Second, the file is read into your browser's memory and decoded locally — no part of it is ever sent to a server. Third, the decoded image is re-encoded as a standard JPG that you can save and open on any device.
-					</p>
-					<p>
-						<strong class="font-semibold text-neutral-900 dark:text-white">Server-side vs. client-side conversion.</strong> Most online image converters work server-side: when you hit "upload", your photo is transmitted over the internet to a remote server, processed there, and sent back to you. That round trip has real costs — your photos leave your device (a privacy concern), you wait on network speed and a shared processing queue (a performance concern), and the operator has to pay for the servers and bandwidth (which is why those tools often show aggressive ads, impose file-size limits, or both).
-					</p>
-					<p>
-						This tool is different. It is <strong class="font-semibold text-neutral-900 dark:text-white">100% client-side</strong>. The heavy lifting — decoding the HEIC container, reading its compressed pixel data, and re-encoding it as JPG — is performed right on your own CPU using JavaScript and WebAssembly bundled into the page. Nothing about your image travels across the network at all. You get instant conversions limited only by your own hardware, total privacy, and no file-size caps imposed by someone else's server bill.
-					</p>
-					<p>
-						The trade-off is that all the work happens on your device, so very large batches of HEIC files will briefly use your CPU. For most everyday conversions — a handful of iPhone photos or screenshots — you will not notice it at all, and the round-trip is far faster than waiting on an upload.
-					</p>
-				</div>
-			</div>
-
-			<!-- Frequently asked questions (SEO accordion) — semantic <details>/
-			     <summary> so the questions stay crawlable & accessible without JS,
-			     and they double as click-to-expand UX. Map mirrors the FAQPage
-			     JSON-LD below exactly (single source of truth: the `faqs` array). -->
-			<div>
-				<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
-					Frequently asked questions
-				</h2>
-				<div class="mt-5 divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 transition-colors duration-300 dark:divide-slate-700 dark:border-slate-700">
-					{faqs.map((faq) => (
-						<details class="group bg-white transition-colors duration-300 open:bg-neutral-50 dark:bg-slate-800 dark:open:bg-slate-700/40">
-							<summary
-								class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-neutral-900 transition-colors duration-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-inset dark:text-white dark:hover:bg-slate-700/40 sm:px-6 sm:text-base"
-							>
-								<span>{faq.question}</span>
-								{/* Disclosure marker — rotates on open. aria-hidden as
-								    summary already implies expand/collapse semantics. */}
-								<svg class="h-5 w-5 flex-none text-neutral-400 transition-transform duration-300 group-open:rotate-180 dark:text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-									<polyline points="6 9 12 15 18 9" />
-								</svg>
-							</summary>
-							<div class="px-5 pb-5 pt-0 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:px-6 sm:text-base">
-								{faq.answer}
-							</div>
-						</details>
-					))}
-				</div>
-			</div>
-		</section>
-
-		{/* FAQPage structured data — emitted from the same `faqs` array that
-		    renders the visible accordion above, so Google's rich-result
-		    requirement (schema must match on-page text) is guaranteed by
-		    construction. */}
-		<script type="application/ld+json" is:inline set:html={JSON.stringify({
-			'@context': 'https://schema.org',
-			'@type': 'FAQPage',
-			mainEntity: faqs.map((faq) => ({
-				'@type': 'Question',
-				name: faq.question,
-				acceptedAnswer: {
-					'@type': 'Answer',
-					text: faq.answer,
-				},
-			})),
-		})} />
+		{/* Empty state — shown when the search matches no tools. */}
+		<p id="toolEmpty" class="mt-6 hidden text-center text-sm text-neutral-500 transition-colors duration-300 dark:text-slate-400">
+			No tools match your search.
+		</p>
 	</main>
 </Layout>
+
+<script is:inline>
+	(() => {
+		const input = document.getElementById('toolSearch');
+		const count = document.getElementById('toolCount');
+		const empty = document.getElementById('toolEmpty');
+		const cards = document.querySelectorAll('.tool-card');
+		if (!input || !count || !empty || !cards.length) return;
+
+		const total = cards.length;
+
+		function filter(query) {
+			const q = query.trim().toLowerCase();
+			let visible = 0;
+			cards.forEach((card) => {
+				const title = card.getAttribute('data-tool-title') || '';
+				const match = q === '' || title.includes(q);
+				card.style.display = match ? '' : 'none';
+				if (match) visible += 1;
+			});
+			empty.classList.toggle('hidden', q === '' || visible > 0);
+			count.textContent = q === '' ? `${total} tools` : `${visible} of ${total} tools`;
+		}
+
+		filter('');
+		input.addEventListener('input', (e) => filter(e.target.value));
+	})();
+</script>
