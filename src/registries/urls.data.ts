@@ -103,4 +103,87 @@ export const urlRegistry: UrlRegistry = [
 		indexed: false,
 		isCanonical: true,
 	},
+
+	/* Migration batch: the remaining [slug].astro routes, completing coverage
+	   of that template at 24/24. All live and crawled, so all `indexed: true`
+	   — and therefore frozen. Their routes may not change from here without a
+	   redirect plan, which this registry refuses by policy. */
+	{
+		intentId: 'discord-emoji-resize',
+		canonicalRoute: '/resize-image-for-discord-emoji',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'twitter-post-resize',
+		canonicalRoute: '/resize-image-for-twitter',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'hd-wallpaper-resize',
+		canonicalRoute: '/resize-image-to-1920x1080',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'email-resize',
+		canonicalRoute: '/resize-image-for-email',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'compress-for-email',
+		canonicalRoute: '/compress-image-for-email',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'compress-for-web',
+		canonicalRoute: '/compress-image-for-web',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'compress-to-100kb',
+		canonicalRoute: '/compress-image-to-100kb',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'compress-without-quality-loss',
+		canonicalRoute: '/compress-image-without-losing-quality',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'remove-gps-from-photos',
+		canonicalRoute: '/remove-gps-data-from-photos',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'strip-exif-from-jpg',
+		canonicalRoute: '/strip-exif-from-jpg',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'remove-metadata-from-png',
+		canonicalRoute: '/remove-metadata-from-png',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'remove-location-from-iphone-photos',
+		canonicalRoute: '/remove-location-data-from-iphone-photos',
+		indexed: true,
+		isCanonical: true,
+	},
+	{
+		intentId: 'scrub-camera-data-from-webp',
+		canonicalRoute: '/scrub-camera-data-from-webp',
+		indexed: true,
+		isCanonical: true,
+	},
 ] satisfies UrlDefinition[];

@@ -201,4 +201,152 @@ export const intentRegistry: IntentRegistry = [
 		seoDescription:
 			'Resize your avatar to the 1080x1080 square TikTok profile pictures use. Free, instant, and 100% in your browser — no upload, no sign-up.',
 	},
+
+	/* =====================================================================
+	 * Migration batch: the remaining [slug].astro-driven routes. With these,
+	 * every route that template generates is registry-governed (24/24).
+	 *
+	 * CRITICAL: every route below is ALREADY LIVE AND INDEXED. Registering an
+	 * intent is what makes resolveRoute start supplying the page's <title> and
+	 * meta description, so each seoTitle/seoDescription here is transcribed
+	 * VERBATIM from the corresponding row in src/data/*-use-cases.ts. Rewriting
+	 * one — even to something better — would change an indexed page's SERP
+	 * snippet and move its ranking. Improve copy in a deliberate, measured
+	 * change, never as a side effect of migrating it.
+	 * =================================================================== */
+
+	/* --- Resize: the four routes predating the preset-driven batch -------- */
+	{
+		id: 'discord-emoji-resize',
+		toolId: 'resize',
+		presetId: 'discord-emoji',
+		keywords: ['resize image for discord emoji', 'discord emoji size', 'make a discord emoji'],
+		seoTitle: 'Resize Image for Discord Emoji',
+		seoDescription:
+			'Make a Discord emoji from any photo. Resize to 128x128 instantly in your browser.',
+	},
+	{
+		/** The 1600×900 in-timeline post. The 1500×500 profile banner is a
+		 *  separate intent (`x-header-resize`) on its own slug. */
+		id: 'twitter-post-resize',
+		toolId: 'resize',
+		presetId: 'x-post',
+		keywords: ['resize image for twitter', 'twitter post image size', 'x post image size'],
+		seoTitle: 'Resize Image for Twitter / X',
+		seoDescription:
+			'Resize photos for Twitter / X posts and banners. Set your image to 1600x900 instantly in your browser, free.',
+	},
+	{
+		id: 'hd-wallpaper-resize',
+		toolId: 'resize',
+		presetId: 'hd-wallpaper',
+		keywords: ['resize image to 1920x1080', 'hd wallpaper resizer', '1080p wallpaper size'],
+		seoTitle: 'Resize Image to 1920x1080 (HD Wallpaper)',
+		seoDescription:
+			'Turn any photo into a 1920x1080 HD desktop wallpaper. Resize to 1080p instantly in your browser, free and private.',
+	},
+	{
+		/** Percent-mode: a 50% scale has no platform shape, so presetId is null
+		 *  and the page keeps taking its percentage from the use-case row. */
+		id: 'email-resize',
+		toolId: 'resize',
+		presetId: null,
+		keywords: ['resize image for email', 'shrink photo for email attachment'],
+		seoTitle: 'Resize Image for Email',
+		seoDescription:
+			'Shrink photos for email attachments so they actually send. Scale images down 50% instantly in your browser, free.',
+	},
+
+	/* --- Compress: quality-driven, so presetId is null throughout --------- */
+	{
+		id: 'compress-for-email',
+		toolId: 'compress',
+		presetId: null,
+		keywords: ['compress image for email', 'reduce photo size for email'],
+		seoTitle: 'Compress Image for Email',
+		seoDescription:
+			'Shrink images for email attachments so they actually send. Loads set to the Small (~45% quality) preset. Free, 100% in-browser, no upload.',
+	},
+	{
+		id: 'compress-for-web',
+		toolId: 'compress',
+		presetId: null,
+		keywords: ['compress image for web', 'optimize image for website', 'compress image for page speed'],
+		seoTitle: 'Compress Image for Web',
+		seoDescription:
+			'Optimize images for webpages and faster load times. Loads set to the Medium (~70% quality) preset. Free, 100% client-side, no upload.',
+	},
+	{
+		id: 'compress-to-100kb',
+		toolId: 'compress',
+		presetId: null,
+		keywords: ['compress image to 100kb', 'reduce image size to 100kb'],
+		seoTitle: 'Compress Image to 100KB',
+		seoDescription:
+			'Compress images down to ~100KB for strict upload portals and thumbnails. Loads set to the Maximum Compression (~10% quality) preset. Free, no upload.',
+	},
+	{
+		id: 'compress-without-quality-loss',
+		toolId: 'compress',
+		presetId: null,
+		keywords: [
+			'compress image without losing quality',
+			'lossless looking image compression',
+			'reduce file size no quality loss',
+		],
+		seoTitle: 'Compress Image Without Losing Quality',
+		seoDescription:
+			'Shrink image file size with no visible quality loss. Loads set to the High Quality (~90% quality) preset. Free, 100% client-side, no upload.',
+	},
+
+	/* --- EXIF / metadata: no presets, no shape --------------------------- */
+	{
+		id: 'remove-gps-from-photos',
+		toolId: 'strip-exif',
+		presetId: null,
+		keywords: ['remove gps data from photos', 'remove geotag from photo', 'delete location from picture'],
+		seoTitle: 'Remove GPS Data from Photos',
+		seoDescription:
+			'Strip the hidden GPS coordinates from your photos before you post or share them. Free, 100% in-browser, no upload — your location never leaves your device.',
+	},
+	{
+		id: 'strip-exif-from-jpg',
+		toolId: 'strip-exif',
+		presetId: null,
+		keywords: ['strip exif from jpg', 'remove exif from jpeg', 'clear jpg camera data'],
+		seoTitle: 'Strip EXIF Data from JPG',
+		seoDescription:
+			'Remove all EXIF metadata from JPG files — camera model, date, GPS, software history. Byte-level removal, no re-encoding, 100% client-side, free.',
+	},
+	{
+		id: 'remove-metadata-from-png',
+		toolId: 'strip-exif',
+		presetId: null,
+		keywords: ['remove metadata from png', 'strip png text chunks', 'clear png author data'],
+		seoTitle: 'Remove Metadata from PNG',
+		seoDescription:
+			'Strip text, EXIF, and time chunks from PNG files. Byte-level removal, no re-encoding or quality loss, 100% client-side and free.',
+	},
+	{
+		id: 'remove-location-from-iphone-photos',
+		toolId: 'strip-exif',
+		presetId: null,
+		keywords: [
+			'remove location data from iphone photos',
+			'strip gps from iphone photo',
+			'remove location before airdrop',
+		],
+		seoTitle: 'Remove Location Data from iPhone Photos',
+		seoDescription:
+			'Clear the hidden GPS location your iPhone bakes into every photo. Free, in-browser, no upload — scrub coordinates before you share.',
+	},
+	{
+		id: 'scrub-camera-data-from-webp',
+		toolId: 'strip-exif',
+		presetId: null,
+		keywords: ['scrub camera data from webp', 'remove exif from webp', 'strip webp xmp chunks'],
+		seoTitle: 'Scrub Camera Data from WebP',
+		seoDescription:
+			'Remove EXIF and XMP chunks from WebP files before serving them on the web. Byte-level, no re-encoding, 100% client-side and free.',
+	},
 ] satisfies IntentDefinition[];

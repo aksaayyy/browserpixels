@@ -21,6 +21,11 @@
  *  5. Every non-null presetId in the Intent Registry must exist in the Preset Registry.
  *  6. If a Tool has supportsPresets: false, all Intents referencing it must
  *     carry presetId: null. (intents for non-preset tools must not bind a preset)
+ *  7. (toolId, presetId) is unique among intents with a non-null presetId —
+ *     two pages for one tool+preset is the Phase 2 pilot's cannibalization bug.
+ *  8. No two intents share a keyword string.
+ *  9. Every intent has at least one URL row (no intent without an address).
+ * 10. Every preset has exactly one version marked active.
  */
 
 import { urlRegistry } from '../src/registries/urls.data';
@@ -121,6 +126,97 @@ function validate(): string[] {
 		if (tool && tool.supportsPresets === false && intent.presetId !== null) {
 			errors.push(
 				`[Rule 6] Intent "${intent.id}" binds presetId "${intent.presetId}" but its tool "${tool.id}" has supportsPresets: false — such intents must have presetId: null.`
+			);
+		}
+	}
+
+	/**
+	 * Rule 7 — one (tool, preset) pair, one intent. This is the precise shape
+	 * of the Phase 2 pilot's bug: a second intent bound to resize+instagram-post
+	 * meant two pages competing to answer one query.
+	 *
+	 * Only intents with a non-null presetId participate. For a
+	 * supportsPresets:false tool, Rule 6 forces presetId: null on EVERY one of
+	 * its intents, so (compress, null) is shared by all of them by design —
+	 * flagging that would make the rule unsatisfiable rather than protective.
+	 * Keyword uniqueness (Rule 8) is what separates those intents instead.
+	 */
+	const pairToIntents = new Map<string, string[]>();
+	for (const intent of intentRegistry) {
+		if (intent.presetId === null) continue;
+		const pair = `${intent.toolId} + ${intent.presetId}`;
+		const list = pairToIntents.get(pair) ?? [];
+		list.push(intent.id);
+		pairToIntents.set(pair, list);
+	}
+	for (const [pair, ids] of pairToIntents) {
+		if (ids.length > 1) {
+			errors.push(
+				`[Rule 7] tool+preset "${pair}" is claimed by ${ids.length} intents (${ids.join(', ')}). One tool+preset pair must map to exactly one intent, or the two pages cannibalize each other.`
+			);
+		}
+	}
+
+	/**
+	 * Rule 8 — a keyword belongs to exactly one intent. Two intents targeting
+	 * the same query is cannibalization by definition, and for the null-preset
+	 * tools (compress, strip-exif) this is the ONLY check standing between two
+	 * pages and the same search demand.
+	 *
+	 * Compared case-insensitively and trimmed: "Compress Image To 1MB" and
+	 * "compress image to 1mb" are the same query to a search engine, so treating
+	 * them as distinct would let the duplicate through on a capitalization
+	 * difference.
+	 */
+	const keywordToIntents = new Map<string, string[]>();
+	for (const intent of intentRegistry) {
+		for (const keyword of intent.keywords) {
+			const normalized = keyword.trim().toLowerCase();
+			const list = keywordToIntents.get(normalized) ?? [];
+			// Guard against the same intent listing one keyword twice — that is
+			// a duplicate to clean up, but it is not cannibalization, so it
+			// should not be reported as two intents fighting.
+			if (!list.includes(intent.id)) list.push(intent.id);
+			keywordToIntents.set(normalized, list);
+		}
+	}
+	for (const [keyword, ids] of keywordToIntents) {
+		if (ids.length > 1) {
+			errors.push(
+				`[Rule 8] keyword "${keyword}" is targeted by ${ids.length} intents (${ids.join(', ')}). One keyword must map to exactly one intent.`
+			);
+		}
+	}
+
+	/**
+	 * Rule 9 — every intent needs an address. Rule 3 caps an intent at one
+	 * canonical URL but says nothing about zero: an intent with no URL row is a
+	 * page identity that can never be reached, which usually means someone
+	 * added the intent and forgot the URL half of the migration.
+	 */
+	const intentsWithUrl = new Set(urlRegistry.map((u) => u.intentId));
+	for (const intent of intentRegistry) {
+		if (!intentsWithUrl.has(intent.id)) {
+			errors.push(
+				`[Rule 9] Intent "${intent.id}" has no URL Registry row — it has no canonical route and can never be served.`
+			);
+		}
+	}
+
+	/**
+	 * Rule 10 — exactly one active version per preset. The resolver treats the
+	 * active version as the source of truth for dimensions: with zero it
+	 * degrades to null width/height (a page silently loses its preset), and
+	 * with two it takes whichever comes first in the array, making the rendered
+	 * size depend on authoring order.
+	 */
+	for (const preset of presetRegistry) {
+		const active = preset.versions.filter((v) => v.active);
+		if (active.length !== 1) {
+			errors.push(
+				`[Rule 10] Preset "${preset.id}" has ${active.length} versions marked active (expected exactly 1)${
+					active.length > 1 ? ` — versions ${active.map((v) => v.version).join(', ')}` : ''
+				}.`
 			);
 		}
 	}

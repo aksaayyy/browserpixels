@@ -180,4 +180,59 @@ export const presetRegistry: PresetRegistry = [
 		],
 		keywords: ['tiktok profile picture', 'tiktok pfp', 'tiktok avatar', '1080x1080'],
 	},
+	{
+		id: 'discord-emoji',
+		platform: 'Discord',
+		useCase: 'Custom Emoji',
+		category: 'discord',
+		description: 'Discord custom server emoji — 128×128 px, 1:1 square.',
+		versions: [
+			{
+				// v1 baseline — the dimensions the already-indexed
+				// /resize-image-for-discord-emoji page was built against.
+				version: 1,
+				width: 128,
+				height: 128,
+				active: true,
+			},
+		],
+		keywords: ['discord emoji', 'custom emoji', 'server emoji', '128x128'],
+	},
+	{
+		id: 'x-post',
+		platform: 'X',
+		useCase: 'In-Timeline Post',
+		category: 'x',
+		description: 'X (Twitter) single-image post — 1600×900 px, 16:9, shown full-width in the timeline.',
+		versions: [
+			{
+				// v1 baseline — dimensions of the already-indexed
+				// /resize-image-for-twitter page. Distinct from `x-header`
+				// (1500×500), which is the profile banner, not a post image.
+				version: 1,
+				width: 1600,
+				height: 900,
+				active: true,
+			},
+		],
+		keywords: ['twitter post image', 'x post image', 'twitter 16:9', '1600x900'],
+	},
+	{
+		id: 'hd-wallpaper',
+		platform: 'Desktop',
+		useCase: 'HD Wallpaper (1080p)',
+		category: 'desktop',
+		description: 'Full-HD desktop wallpaper — 1920×1080 px, 16:9, the 1080p monitor standard.',
+		versions: [
+			{
+				// v1 baseline — dimensions of the already-indexed
+				// /resize-image-to-1920x1080 page.
+				version: 1,
+				width: 1920,
+				height: 1080,
+				active: true,
+			},
+		],
+		keywords: ['hd wallpaper', '1080p wallpaper', 'desktop background', '1920x1080'],
+	},
 ] satisfies PresetDefinition[];

@@ -35,12 +35,23 @@
  *   - `seoTitle`       <title> for the page answering this intent.
  *   - `seoDescription` meta description for the page answering this intent.
  *
- * Invariants the registry must enforce at build time (out of scope for the
- * interface itself, documented here as the contract):
- *   1. (toolId, presetId) is unique across all intents — no two intents for
- *      the same tool+preset. (This is what the pilot violated.)
+ * Invariants, all enforced by scripts/validate-registry.ts:
+ *   1. (toolId, presetId) is unique among intents WHERE presetId IS NOT NULL —
+ *      no two intents for the same tool+preset. (This is what the pilot
+ *      violated.) The null-preset case is deliberately excluded: for a
+ *      supportsPresets:false tool every intent carries presetId: null by
+ *      contract, so (compress, null) is shared by every compress intent and
+ *      uniqueness there would be unsatisfiable, not a defect. What separates
+ *      those intents is their keywords — which invariant 2 governs.
  *   2. No two intents share a keyword string — a keyword points to exactly one
- *      intent, or keyword-to-page mapping is ambiguous (cannibalization).
+ *      intent, or keyword-to-page mapping is ambiguous (cannibalization). This
+ *      is the check that actually protects the null-preset tools.
+ *
+ * Note what neither invariant can catch: two DIFFERENT presetIds describing
+ * identical dimensions (e.g. an instagram-story and an instagram-reel-cover
+ * both at 1080×1920) would pass both rules while producing two pages with the
+ * same tool output. That one is a human judgment call at authoring time — see
+ * the header note in presets.data.ts.
  */
 export interface IntentDefinition {
 	id: string;

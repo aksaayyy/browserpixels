@@ -34,7 +34,12 @@ export type PresetCategory =
 	| 'facebook'
 	| 'x'
 	| 'tiktok'
-	| 'pinterest';
+	| 'pinterest'
+	| 'discord'
+	// Not a social platform: a device/output target (desktop wallpapers, print
+	// sizes later). Preset shape is platform-agnostic, so a non-social target
+	// fits the same record — it just groups under its own category.
+	| 'desktop';
 
 /**
  * One historical snapshot of a platform's recommended dimensions. Only one
