@@ -464,4 +464,25 @@ export const intentRegistry: IntentRegistry = [
 		seoDescription:
 			'Convert PNG images to WebP in your browser — often 60–90% smaller, transparency preserved. 100% free, no uploads, completely private.',
 	},
+	{
+		/**
+		 * Animated GIF assembly. Bound to `convert` because the user intent is
+		 * "get my images into GIF", but it is the one converter that cannot use
+		 * the canvas encoder — no browser can encode GIF — so the page loads the
+		 * gifenc library instead of composing FormatConverter.astro.
+		 */
+		id: 'images-to-gif-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: [
+			'image to gif',
+			'make a gif from images',
+			'animated gif maker',
+			'jpg to gif',
+			'png to gif',
+		],
+		seoTitle: 'Image to GIF Maker — Free & Private | BrowserPixels',
+		seoDescription:
+			'Turn a sequence of photos into a looping animated GIF in your browser. Reorder frames, set the speed, preview instantly. 100% free, no uploads.',
+	},
 ] satisfies IntentDefinition[];

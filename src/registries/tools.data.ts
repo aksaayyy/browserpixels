@@ -64,12 +64,14 @@ export const toolRegistry: ToolRegistry = [
 		 *
 		 * `accepts` includes heic/avif because the pages collectively decode
 		 * them; `outputs` excludes avif because no browser canvas can encode it.
+		 * `gif` IS an output — not via canvas, which cannot encode it, but via
+		 * the gifenc encoder the /convert-to-gif page lazy-loads.
 		 */
 		id: 'convert',
 		name: 'Convert Image Format',
 		engine: 'convert',
 		accepts: ['jpeg', 'png', 'webp', 'heic', 'avif'],
-		outputs: ['jpeg', 'png', 'webp'],
+		outputs: ['jpeg', 'png', 'webp', 'gif'],
 		supportsPresets: false,
 	},
 ] satisfies ToolDefinition[];

@@ -1,0 +1,225 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { requireRoute } from '../registries/resolver';
+import GifMaker from '../components/GifMaker.tsx';
+import ThemeToggle from '../components/ThemeToggle.tsx';
+
+/* Registry-governed page: identity and SEO copy come from the intent bound
+   to this route in src/registries/, not from literals here. requireRoute
+   throws at build time if that binding goes missing, so the registry cannot
+   quietly stop being the source of truth. */
+const route = requireRoute('convert-to-gif');
+
+/* FAQ array — single source of truth. Renders BOTH the visible <details>
+   accordion below AND the FAQPage JSON-LD schema, so the structured data
+   can never drift from the on-page text (Google requires them to match for
+   rich results, and penalises mismatches). */
+const faqs = [
+	{
+		question: 'How do I make a GIF from images?',
+		answer: 'Drop your images onto the tool above — JPG, PNG, WebP, or AVIF, as many as you like up to 60. They are ordered by filename automatically, and you can reorder any frame with the up and down arrows or remove it entirely. Pick a frame delay and an output width, then click Create GIF. The animation is built on your own device and previewed right on the page, so you can adjust the speed and rebuild until it looks right before downloading.',
+	},
+	{
+		question: 'Is this image to GIF converter free and private?',
+		answer: 'Yes to both. The GIF is encoded entirely client-side in your browser using a small JavaScript encoder — your images are never transmitted over the internet. There is no server-side processing, no temporary storage, no sign-up, no watermark, and no limit on how many GIFs you make. Because there is no server bill to pay, there is nothing to recover with fees or usage caps.',
+	},
+	{
+		question: 'Can I convert a single JPG or PNG into a GIF?',
+		answer: 'Yes. Drop in one image and you get a single-frame static GIF — useful when a forum, wiki, or older upload form only accepts GIF files. The frame delay and loop settings simply have no visible effect on a one-frame GIF.',
+	},
+	{
+		question: 'Why does my GIF look grainy or lose colour?',
+		answer: 'The GIF format is limited to 256 colours per image — a hard limit of the format, not of this tool. A photograph contains far more, so colours have to be approximated. This converter builds one optimised 256-colour palette sampled across all your frames, and by default applies dithering, which trades hard colour banding in skies and shadows for fine noise that reads much closer to the original. If your images are flat graphics or logos, switch "Smooth gradients" off for crisper edges.',
+	},
+	{
+		question: 'Why is my GIF file so large?',
+		answer: 'GIF is a very old format with weak compression, so file size grows quickly with dimensions and frame count. Three settings control it directly: reduce the max width (480px or less is plenty for most sharing), use fewer frames, and switch off "Smooth gradients" — dithering adds fine noise that GIF compression handles poorly, so it can multiply the file size on gradient-heavy images. The tool shows the finished size, so you can rebuild with different settings if you need to hit an upload limit. For a genuinely small animation, a WebP or MP4 would be far more efficient — but GIF remains the format that plays everywhere without a video player.',
+	},
+	{
+		question: 'What order will my frames appear in?',
+		answer: 'Files are sorted by filename using natural numeric ordering, so frame-2 correctly comes before frame-10 rather than after it. If your files are not named in sequence, the numbered list shows the exact playback order and you can move any frame with the arrow buttons before building.',
+	},
+	{
+		question: 'How do I control the animation speed?',
+		answer: 'The Frame delay setting is how long each frame is shown, from 1 second down to 50ms — so a lower delay plays faster. The tool shows the total duration next to the frame count. Note that GIF stores delays in hundredths of a second, so timings are rounded to the nearest 10ms, and very short delays are clamped by some browsers.',
+	},
+	{
+		question: 'Does my animated GIF loop?',
+		answer: 'Yes by default — the GIF is written with the standard loop-forever marker, which every browser and messaging app honours. Uncheck "Loop forever" if you want it to play through once and stop on the last frame.',
+	},
+];
+---
+
+<Layout
+	title={route.seoTitle}
+	description={route.seoDescription}
+	keywords="image to gif, make a gif from images, jpg to gif, png to gif, photos to gif, animated gif maker, gif maker online, create gif from pictures, free gif maker, convert images to gif"
+	canonicalPath="/convert-to-gif"
+	ogImage="/web-app-manifest-512x512.png"
+	appName="Image to GIF Maker"
+	appDescription="Free, 100% private animated GIF maker that runs entirely in your browser. Turn a sequence of JPG, PNG, WebP, or AVIF images into a looping animated GIF with adjustable speed and size — no uploads, no sign-up, and no watermarks."
+	appFeatureList={[
+		'Turn a sequence of images into an animated GIF',
+		'Reorder frames and set the playback speed',
+		'Optimised 256-colour palette shared across frames',
+		'Dithering to reduce colour banding',
+		'100% client-side — nothing uploaded',
+		'No sign-up and no watermark',
+	]}
+	appIdSlug="image-to-gif-app"
+>
+	<!-- Dark mode toggle — fixed top-right, above all content -->
+	<div class="fixed right-4 top-4 z-50 sm:right-6 sm:top-6">
+		<ThemeToggle client:load />
+	</div>
+
+	<main class="mx-auto flex min-h-screen max-w-3xl flex-col px-5 py-14 transition-colors duration-300 sm:py-20">
+		<!-- Hero -->
+		<section class="flex flex-col items-center text-center">
+			<div class="mb-6 flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-medium text-emerald-700 transition-colors duration-300 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+				<span class="flex h-2 w-2 rounded-full bg-emerald-500" />
+				100% Private · Nothing leaves your device
+			</div>
+
+			<!-- Play/animation icon — emerald tile that lifts in dark mode -->
+			<div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500 shadow-lg shadow-emerald-500/25 transition-colors duration-300 dark:bg-emerald-400 dark:shadow-emerald-500/40">
+				<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<rect x="2" y="4" width="20" height="16" rx="2" />
+					<path d="M10 9l5 3-5 3z" />
+				</svg>
+			</div>
+
+			<h1 class="mt-6 text-3xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-4xl">
+				Image to GIF Maker
+			</h1>
+			<p class="mt-3 max-w-xl text-base text-neutral-500 transition-colors duration-300 dark:text-slate-400 sm:text-lg">
+				Turn a sequence of photos into a looping animated GIF, 100% in your browser. Reorder frames, set the speed, preview it instantly — your images are never uploaded to a server.
+			</p>
+		</section>
+
+		<!-- Tool card -->
+		<section class="mt-10 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-7">
+			<GifMaker client:only="react" />
+		</section>
+
+		{/* Cross-links — a GIF workflow usually starts from resized or converted
+		   source images, so point at the tools that feed this one. */}
+		<section class="mt-6 space-y-2">
+			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
+				<span>Frames not the same size?</span>
+				<a href="/resize-image" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Resize them all first →</a>
+			</div>
+			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
+				<span>Starting from iPhone photos?</span>
+				<a href="/convert-heic-to-jpg" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Convert HEIC to JPG first →</a>
+			</div>
+			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
+				<span>Need a smaller file than GIF allows?</span>
+				<a href="/convert-jpg-to-webp" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Try WebP instead →</a>
+			</div>
+			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
+				<span>Sharing photos afterward?</span>
+				<a href="/remove-exif-metadata" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Strip hidden GPS/EXIF data →</a>
+			</div>
+		</section>
+
+		{/* SEO content — answers "what is this and why use it" while naturally
+		    covering the main and supporting keywords. Visible, crawlable text. */}
+		<section class="mt-16 space-y-10">
+			<div class="prose-invert">
+				<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
+					About this image to GIF maker
+				</h2>
+				<div class="mt-4 space-y-4 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
+					<p>
+						Our free image to GIF maker turns a sequence of still photos into a single looping animated GIF — entirely inside your browser. Drop in a burst of photos, a set of exported frames, or a handful of screenshots, put them in the order you want, choose how fast they play, and download the finished animation. There is no upload step, no account, and no watermark. If you searched "how to make a GIF from images", this does exactly that, and your photos never leave your device on the way.
+					</p>
+					<p>
+						GIF is unique among image formats in that a single file holds many frames plus the timing between them, which is why it has outlived far more efficient successors: a GIF plays automatically, everywhere, with no video player, no controls, and no autoplay restrictions. That makes it the right choice for a short looping clip in a chat message, a forum post, a bug report, a README, or a slide — the places a real video file would be awkward or blocked.
+					</p>
+					<p>
+						The tool is built around the one hard constraint of the format: a GIF can only contain 256 colours. Rather than quantising each frame on its own — which makes flat areas visibly shift hue from frame to frame, the "boiling" look you see in cheap GIF converters — this encoder samples pixels across every frame and builds a single shared palette for the whole animation. That keeps colours stable while the GIF plays and produces a smaller file, because the colour table is stored once instead of per frame.
+					</p>
+					<p>
+						On top of that, dithering is on by default. Mapping a photograph to 256 colours without it turns smooth gradients into hard stripes, most obviously in skies, skin tones, and shadows. Dithering scatters a fine pattern that your eye blends back into the in-between shades, so gradients stay smooth at the cost of a little texture. For flat graphics, logos, and screenshots of UI, that texture is unwanted — so you can switch it off with the "Smooth gradients" checkbox and get crisp, hard-edged output instead.
+					</p>
+					<p>
+						Two honest limitations. GIF compresses poorly, so file size climbs quickly with frame count and dimensions — the max width control is the most effective lever, and 480px or less is plenty for most sharing. And everything runs on your own CPU, so a long sequence of large photos will take a few seconds and briefly use memory; the progress bar tells you where it is. For an animation that needs to be genuinely small, an animated <a href="/convert-jpg-to-webp" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">WebP</a> or a video file will always beat GIF — but neither is as universally accepted.
+					</p>
+				</div>
+			</div>
+		</section>
+
+		{/* How it Works + FAQ — SEO content below the tool. The visible text
+		    mirrors the JSON-LD FAQ schema so the structured data is backed by
+		    real, crawlable content (required for rich results and AdSense). */}
+		<section class="mt-16 space-y-10">
+			<!-- How it works -->
+			<div>
+				<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
+					How it works
+				</h2>
+				<div class="mt-4 space-y-4 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
+					<p>
+						Building the GIF happens in three passes, all on your own device. First, every image is decoded and redrawn onto one shared canvas at your chosen width — GIF requires all frames to be the same size, and each image is scaled to fit inside that box and centred rather than stretched, so mixing portrait and landscape shots pillarboxes instead of distorting anyone's face. Second, pixels are sampled from across all the frames and reduced to a single optimised 256-colour palette. Third, each frame is mapped onto that palette (with dithering, if enabled) and written into the GIF along with its delay and the loop marker.
+					</p>
+					<p>
+						<strong class="font-semibold text-neutral-900 dark:text-white">Server-side vs. client-side.</strong> Most online GIF makers work server-side: your photos are transmitted to a remote machine, assembled there, and sent back. That round trip has real costs — your images leave your device (a privacy concern, and photos are personal), you wait on upload speed and a shared queue, and the operator pays for servers and bandwidth, which is why such tools tend to impose file limits, add watermarks, or show aggressive ads.
+					</p>
+					<p>
+						This tool is <strong class="font-semibold text-neutral-900 dark:text-white">100% client-side</strong>. The images are decoded by your browser's native decoders, and the GIF is assembled by a small JavaScript encoder that is downloaded only when you click Create GIF — so nothing about your photos travels across the network, and the page stays light for anyone who is just reading. You get no file-size caps beyond your own hardware, complete privacy, and a preview you can iterate on instantly rather than re-uploading for every attempt.
+					</p>
+					<p>
+						The trade-off is that the work happens on your device, so a long sequence of large images will use your CPU and memory for a few seconds. The frame limit and the max-width setting exist to keep that predictable. For everyday use — a dozen photos into a shareable loop — it finishes in about the time it takes to read this sentence.
+					</p>
+				</div>
+			</div>
+
+			<!-- Frequently asked questions (SEO accordion) — semantic <details>/
+			     <summary> so the questions stay crawlable & accessible without JS,
+			     and they double as click-to-expand UX. Map mirrors the FAQPage
+			     JSON-LD below exactly (single source of truth: the `faqs` array). -->
+			<div>
+				<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
+					Frequently asked questions
+				</h2>
+				<div class="mt-5 divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 transition-colors duration-300 dark:divide-slate-700 dark:border-slate-700">
+					{faqs.map((faq) => (
+						<details class="group bg-white transition-colors duration-300 open:bg-neutral-50 dark:bg-slate-800 dark:open:bg-slate-700/40">
+							<summary
+								class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-neutral-900 transition-colors duration-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-inset dark:text-white dark:hover:bg-slate-700/40 sm:px-6 sm:text-base"
+							>
+								<span>{faq.question}</span>
+								{/* Disclosure marker — rotates on open. aria-hidden as
+								    summary already implies expand/collapse semantics. */}
+								<svg class="h-5 w-5 flex-none text-neutral-400 transition-transform duration-300 group-open:rotate-180 dark:text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<polyline points="6 9 12 15 18 9" />
+								</svg>
+							</summary>
+							<div class="px-5 pb-5 pt-0 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:px-6 sm:text-base">
+								{faq.answer}
+							</div>
+						</details>
+					))}
+				</div>
+			</div>
+		</section>
+
+		{/* FAQPage structured data — emitted from the same `faqs` array that
+		    renders the visible accordion above, so Google's rich-result
+		    requirement (schema must match on-page text) is guaranteed by
+		    construction. */}
+		<script type="application/ld+json" is:inline set:html={JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'FAQPage',
+			mainEntity: faqs.map((faq) => ({
+				'@type': 'Question',
+				name: faq.question,
+				acceptedAnswer: {
+					'@type': 'Answer',
+					text: faq.answer,
+				},
+			})),
+		})} />
+	</main>
+</Layout>

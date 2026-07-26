@@ -249,4 +249,10 @@ export const urlRegistry: UrlRegistry = [
 		indexed: false,
 		isCanonical: true,
 	},
+	{
+		intentId: 'images-to-gif-convert',
+		canonicalRoute: '/convert-to-gif',
+		indexed: false,
+		isCanonical: true,
+	},
 ] satisfies UrlDefinition[];
