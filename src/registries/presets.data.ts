@@ -6,9 +6,16 @@
  * changes its recommended dimensions later, append a version-2 row and flip
  * `active`; never mutate a shipped version, and never re-point an indexed URL.
  *
- * Population state (this phase): the two presets the prompt asked for. The
- * remaining presets in src/data/image-presets.ts migrate in a later phase; the
- * interface is already general enough to hold them.
+ * Population state: the nine platform targets that back a live landing page.
+ *
+ * Deliberately NOT migrated from src/data/image-presets.ts: `instagram-reel-cover`.
+ * It is 1080×1920 — byte-identical to `instagram-story` — so a separate preset
+ * would license a second page with the same tool output and heavily overlapping
+ * queries ("instagram story size" / "instagram reel cover size"). That is the
+ * cannibalization this registry exists to prevent, and Rule 1 of the Intent
+ * Registry (one (tool, preset) pair → one intent) cannot catch it because the
+ * presetIds differ. The reel-cover keywords are folded into the story intent
+ * instead, so one page answers both.
  */
 import type { PresetDefinition, PresetRegistry } from './preset-registry';
 
@@ -48,5 +55,129 @@ export const presetRegistry: PresetRegistry = [
 			},
 		],
 		keywords: ['youtube thumbnail', 'video thumbnail', '16:9 thumbnail', '1280x720'],
+	},
+	{
+		id: 'instagram-story',
+		platform: 'Instagram',
+		useCase: 'Story / Reel',
+		category: 'instagram',
+		description: 'Full-screen Instagram Story or Reel cover — 1080×1920 px, 9:16 vertical.',
+		versions: [
+			{
+				// v1 baseline. Also the canonical spec for Reel covers, which
+				// share these dimensions — see the file header on why they do
+				// not get a preset (and therefore a page) of their own.
+				version: 1,
+				width: 1080,
+				height: 1920,
+				active: true,
+			},
+		],
+		keywords: [
+			'instagram story',
+			'instagram reel cover',
+			'reel thumbnail',
+			'9:16 photo',
+			'1080x1920',
+		],
+	},
+	{
+		id: 'pinterest-pin',
+		platform: 'Pinterest',
+		useCase: 'Standard Pin',
+		category: 'pinterest',
+		description: 'Standard Pinterest pin — 1000×1500 px, 2:3 vertical, the ratio the feed favors.',
+		versions: [
+			{
+				version: 1,
+				width: 1000,
+				height: 1500,
+				active: true,
+			},
+		],
+		keywords: ['pinterest pin', 'pinterest image', '2:3 photo', '1000x1500'],
+	},
+	{
+		id: 'youtube-banner',
+		platform: 'YouTube',
+		useCase: 'Channel Banner',
+		category: 'youtube',
+		description:
+			'YouTube channel banner — 2560×1440 px, 16:9; the safe area is narrower, so keep key content centered.',
+		versions: [
+			{
+				version: 1,
+				width: 2560,
+				height: 1440,
+				active: true,
+			},
+		],
+		keywords: ['youtube banner', 'channel art', 'youtube cover', '2560x1440'],
+	},
+	{
+		id: 'linkedin-banner',
+		platform: 'LinkedIn',
+		useCase: 'Profile Banner',
+		category: 'linkedin',
+		description: 'LinkedIn profile cover banner — 1584×396 px, a 4:1 wide ribbon.',
+		versions: [
+			{
+				version: 1,
+				width: 1584,
+				height: 396,
+				active: true,
+			},
+		],
+		keywords: ['linkedin banner', 'linkedin cover photo', '4:1 banner', '1584x396'],
+	},
+	{
+		id: 'facebook-cover',
+		platform: 'Facebook',
+		useCase: 'Cover Photo',
+		category: 'facebook',
+		description:
+			'Facebook cover photo — 820×312 px on desktop; keep key content inside the central safe area.',
+		versions: [
+			{
+				version: 1,
+				width: 820,
+				height: 312,
+				active: true,
+			},
+		],
+		keywords: ['facebook cover', 'facebook cover photo', 'fb banner', '820x312'],
+	},
+	{
+		id: 'x-header',
+		platform: 'X',
+		useCase: 'Profile Header',
+		category: 'x',
+		description: 'X (Twitter) profile header banner — 1500×500 px, 3:1 wide ribbon.',
+		versions: [
+			{
+				version: 1,
+				width: 1500,
+				height: 500,
+				active: true,
+			},
+		],
+		keywords: ['x header', 'twitter header', 'twitter banner', '3:1 banner', '1500x500'],
+	},
+	{
+		id: 'tiktok-profile',
+		platform: 'TikTok',
+		useCase: 'Profile Picture',
+		category: 'tiktok',
+		description:
+			'TikTok profile image — 1080×1080 px, 1:1 square; uploaded larger, then displayed cropped to a circle.',
+		versions: [
+			{
+				version: 1,
+				width: 1080,
+				height: 1080,
+				active: true,
+			},
+		],
+		keywords: ['tiktok profile picture', 'tiktok pfp', 'tiktok avatar', '1080x1080'],
 	},
 ] satisfies PresetDefinition[];

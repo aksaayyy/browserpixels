@@ -58,10 +58,24 @@ const pageDescription = resolved ? resolved.seoDescription : useCase.description
 const resizer = isResizer ? (useCase as (typeof resizeUseCases)[number]) : null;
 const compressor = isCompressor ? (useCase as (typeof compressUseCases)[number]) : null;
 const exif = isExif ? (useCase as (typeof exifUseCases)[number]) : null;
+// Target dimensions. For a registered, preset-driven route the ACTIVE PRESET
+// VERSION is the source of truth — this is the first place the Preset Registry
+// reaches runtime output rather than just describing it. The use-case row's
+// presetWidth/presetHeight stay as the fallback for the ~24 routes that have no
+// registry binding yet, and for percent-mode rows (a scale has no preset shape,
+// so resolveRoute returns nulls and the row's presetPercent wins).
+//
+// The two agree today for every registered route — the registry rows were
+// seeded from the live pages — so this changes no rendered output. What it buys
+// is that a platform revising its spec becomes a version bump in
+// presets.data.ts that flows to every page bound to that preset, instead of a
+// hand-edit per row that silently drifts.
+const presetWidth = resolved?.width ?? resizer?.presetWidth;
+const presetHeight = resolved?.height ?? resizer?.presetHeight;
 const targetLabel = resizer
 	? resizer.presetMode === 'percent'
 		? `${resizer.presetPercent}% scale`
-		: `${resizer.presetWidth}×${resizer.presetHeight}`
+		: `${presetWidth}×${presetHeight}`
 	: undefined;
 const compressorLabel = compressor?.presetLabel;
 
@@ -222,8 +236,8 @@ const siblingList = isResizer ? siblingResizers : isCompressor ? siblingCompress
 				<ImageResizer
 					client:only="react"
 					presetMode={resizer!.presetMode}
-					presetWidth={resizer!.presetWidth}
-					presetHeight={resizer!.presetHeight}
+					presetWidth={presetWidth}
+					presetHeight={presetHeight}
 					presetPercent={resizer!.presetPercent}
 				/>
 			) : isCompressor ? (
