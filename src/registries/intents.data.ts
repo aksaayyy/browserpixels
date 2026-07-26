@@ -349,4 +349,119 @@ export const intentRegistry: IntentRegistry = [
 		seoDescription:
 			'Remove EXIF and XMP chunks from WebP files before serving them on the web. Byte-level, no re-encoding, 100% client-side and free.',
 	},
+
+	/* =====================================================================
+	 * Format-converter intents. These pages do NOT render through
+	 * [slug].astro — each is a standalone .astro file — but they read their
+	 * title and description from here via requireRoute(), so the registry is
+	 * a source of truth that is actually consumed rather than merely
+	 * declared. A registered route that loses its binding fails the build.
+	 *
+	 * All bind (convert, null): the converter is not preset-driven, so what
+	 * separates these ten intents is their keywords, which Rule 8 enforces
+	 * as unique.
+	 *
+	 * seoTitle/seoDescription were transcribed mechanically from each page's
+	 * source, not retyped, so no dash or entity could drift in the copy.
+	 * ===================================================================== */
+	{
+		id: 'heic-to-jpg-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert heic to jpg', 'heic to jpg converter', 'change heic to jpg'],
+		seoTitle:
+			'Free HEIC to JPG Converter | Convert HEIC to JPG Online, 100% Private',
+		seoDescription:
+			'Convert HEIC to JPG free and 100% in your browser. No uploads, no sign-up. A private HEIC to JPG converter that also converts WebP to JPG instantly on iPhone and Windows.',
+	},
+	{
+		id: 'heic-to-png-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert heic to png', 'heic to png converter'],
+		seoTitle:
+			'Free HEIC to PNG Converter | Convert HEIC to PNG Online, Lossless & Private',
+		seoDescription:
+			'Convert HEIC to PNG free and 100% in your browser. Lossless HEIC to PNG conversion that preserves transparency. No uploads, no sign-up. Works on iPhone and Windows.',
+	},
+	{
+		id: 'jpg-to-png-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert jpg to png', 'jpg to png converter', 'jpeg to png'],
+		seoTitle:
+			'JPG to PNG Converter — Free & Private | BrowserPixels',
+		seoDescription:
+			'Convert JPG images to PNG losslessly in your browser. 100% free, no uploads, completely private — no quality loss, no watermark.',
+	},
+	{
+		id: 'png-to-jpg-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert png to jpg', 'png to jpg converter', 'png to jpeg'],
+		seoTitle:
+			'PNG to JPG Converter — Free & Private | BrowserPixels',
+		seoDescription:
+			'Convert PNG images to JPG instantly in your browser. Transparent areas become a clean white background. 100% free, no uploads, completely private.',
+	},
+	{
+		id: 'webp-to-jpg-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert webp to jpg', 'webp to jpg converter', '.webp to jpg'],
+		seoTitle:
+			'WebP to JPG Converter — Free & Private | BrowserPixels',
+		seoDescription:
+			'Convert WebP images to JPG or PNG format instantly in your browser. 100% free, no uploads, completely private.',
+	},
+	{
+		id: 'webp-to-png-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert webp to png', 'webp to png converter'],
+		seoTitle:
+			'WebP to PNG Converter — Free & Private | BrowserPixels',
+		seoDescription:
+			'Convert WebP images to PNG losslessly in your browser with transparency preserved. 100% free, no uploads, completely private.',
+	},
+	{
+		id: 'avif-to-jpg-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert avif to jpg', 'avif to jpg converter', 'open avif file'],
+		seoTitle:
+			'AVIF to JPG Converter — Free & Private | BrowserPixels',
+		seoDescription:
+			'Convert AVIF images to JPG in your browser. 100% free, no uploads, completely private — turn modern AVIF files into universal JPGs instantly.',
+	},
+	{
+		id: 'avif-to-png-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert avif to png', 'avif to png converter'],
+		seoTitle:
+			'AVIF to PNG Converter — Free & Private | BrowserPixels',
+		seoDescription:
+			'Convert AVIF images to lossless PNG in your browser. 100% free, no uploads, completely private — transparency preserved, no quality loss.',
+	},
+	{
+		id: 'jpg-to-webp-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert jpg to webp', 'jpg to webp converter', 'jpeg to webp'],
+		seoTitle:
+			'JPG to WebP Converter — Free & Private | BrowserPixels',
+		seoDescription:
+			'Convert JPG images to WebP in your browser and cut file sizes 25–35%. 100% free, no uploads, completely private — perfect for faster websites.',
+	},
+	{
+		id: 'png-to-webp-convert',
+		toolId: 'convert',
+		presetId: null,
+		keywords: ['convert png to webp', 'png to webp converter'],
+		seoTitle:
+			'PNG to WebP Converter — Free & Private | BrowserPixels',
+		seoDescription:
+			'Convert PNG images to WebP in your browser — often 60–90% smaller, transparency preserved. 100% free, no uploads, completely private.',
+	},
 ] satisfies IntentDefinition[];

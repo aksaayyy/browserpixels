@@ -186,4 +186,67 @@ export const urlRegistry: UrlRegistry = [
 		indexed: true,
 		isCanonical: true,
 	},
+
+	/* Format-converter routes. New in this batch and not yet crawled, so
+	   indexed: false until Search Console confirms them. */
+	{
+		intentId: 'heic-to-jpg-convert',
+		canonicalRoute: '/convert-heic-to-jpg',
+		indexed: false,
+		isCanonical: true,
+	},
+	{
+		intentId: 'heic-to-png-convert',
+		canonicalRoute: '/convert-heic-to-png',
+		indexed: false,
+		isCanonical: true,
+	},
+	{
+		intentId: 'jpg-to-png-convert',
+		canonicalRoute: '/convert-jpg-to-png',
+		indexed: false,
+		isCanonical: true,
+	},
+	{
+		intentId: 'png-to-jpg-convert',
+		canonicalRoute: '/convert-png-to-jpg',
+		indexed: false,
+		isCanonical: true,
+	},
+	{
+		intentId: 'webp-to-jpg-convert',
+		canonicalRoute: '/convert-webp-to-jpg',
+		indexed: false,
+		isCanonical: true,
+	},
+	{
+		intentId: 'webp-to-png-convert',
+		canonicalRoute: '/convert-webp-to-png',
+		indexed: false,
+		isCanonical: true,
+	},
+	{
+		intentId: 'avif-to-jpg-convert',
+		canonicalRoute: '/convert-avif-to-jpg',
+		indexed: false,
+		isCanonical: true,
+	},
+	{
+		intentId: 'avif-to-png-convert',
+		canonicalRoute: '/convert-avif-to-png',
+		indexed: false,
+		isCanonical: true,
+	},
+	{
+		intentId: 'jpg-to-webp-convert',
+		canonicalRoute: '/convert-jpg-to-webp',
+		indexed: false,
+		isCanonical: true,
+	},
+	{
+		intentId: 'png-to-webp-convert',
+		canonicalRoute: '/convert-png-to-webp',
+		indexed: false,
+		isCanonical: true,
+	},
 ] satisfies UrlDefinition[];

@@ -1,0 +1,474 @@
+---
+/**
+ * Shared client-side format converter — the tool card for every
+ * /convert-<from>-to-<to> page.
+ *
+ * Replaces ~1,800 lines of near-identical inline script that had been copied
+ * across eight landing pages. Everything those copies varied on turns out to be
+ * derivable from the two formats, so a page says what it converts and nothing
+ * about how:
+ *
+ *     <FormatConverter from="png" to="webp" />
+ *
+ * Behavior derived from the OUTPUT format, not passed in per page — these were
+ * the three things the copies actually differed on, and each was a consequence
+ * of the target rather than an independent choice:
+ *   - JPG output fills the canvas white first. JPG has no alpha channel, so
+ *     transparent regions would otherwise composite to black.
+ *   - WebP output guards for encode support and verifies the resulting blob's
+ *     MIME type. Safari renders WebP but cannot export it from a canvas, and
+ *     toBlob silently falls back to PNG — so without the check a Safari user
+ *     downloads a PNG named .webp.
+ *   - WebP output reports the size saving per file, which is the entire reason
+ *     someone converts to it.
+ *
+ * HEIC is deliberately NOT a supported source here. It needs the heic2any WASM
+ * decoder rather than the browser's native decode path, so those two pages keep
+ * using the React ImageConverter component instead.
+ *
+ * Everything runs on the user's device: decode via the browser's native
+ * decoder, re-encode via the Canvas API. No uploads, no libraries, no network.
+ */
+
+export type ConvertFormat = 'jpg' | 'png' | 'webp' | 'avif';
+
+interface FormatSpec {
+	/** Human label used in button text, drop-zone copy, and error messages. */
+	label: string;
+	/** Canonical MIME type. */
+	mime: string;
+	/** Extensions accepted for this format, without the dot. */
+	exts: string[];
+	/** Value for the file input's accept attribute. */
+	accept: string;
+	/**
+	 * Encoder quality for lossy targets, or null when the format is lossless
+	 * (PNG ignores the argument entirely).
+	 */
+	quality: number | null;
+	/**
+	 * Extra guidance appended to a decode failure. Only AVIF needs it — a
+	 * pre-2023 browser genuinely cannot decode the file, and "could not decode"
+	 * alone would read as a corrupt-file problem rather than a fixable one.
+	 */
+	decodeHint: string | null;
+}
+
+const FORMATS: Record<ConvertFormat, FormatSpec> = {
+	jpg: {
+		label: 'JPG',
+		mime: 'image/jpeg',
+		exts: ['jpg', 'jpeg'],
+		accept: 'image/jpeg',
+		quality: 0.9,
+		decodeHint: null,
+	},
+	png: {
+		label: 'PNG',
+		mime: 'image/png',
+		exts: ['png'],
+		accept: 'image/png',
+		quality: null,
+		decodeHint: null,
+	},
+	webp: {
+		label: 'WebP',
+		mime: 'image/webp',
+		exts: ['webp'],
+		accept: 'image/webp',
+		quality: 0.85,
+		decodeHint: null,
+	},
+	avif: {
+		label: 'AVIF',
+		mime: 'image/avif',
+		exts: ['avif'],
+		accept: 'image/avif,.avif',
+		quality: null, // never an output format here; AVIF encoding is not supported by canvas
+		decodeHint:
+			'your browser may be too old for AVIF (needs Chrome 85+, Firefox 93+, or Safari 16.4+)',
+	},
+};
+
+interface Props {
+	from: ConvertFormat;
+	to: Exclude<ConvertFormat, 'avif'>;
+}
+
+const { from, to } = Astro.props;
+
+const src = FORMATS[from];
+const out = FORMATS[to];
+
+// Serialized into the inline script below via define:vars. Regexes are not
+// JSON-serializable, so the extension list travels as strings and the script
+// rebuilds the pattern.
+const config = {
+	srcLabel: src.label,
+	srcMime: src.mime,
+	srcExts: src.exts,
+	outLabel: out.label,
+	outMime: out.mime,
+	outExt: `.${to === 'jpg' ? 'jpg' : to}`,
+	quality: out.quality,
+	// JPG cannot store transparency; flatten onto white rather than black.
+	fillWhite: to === 'jpg',
+	// Safari can decode WebP but not encode it from a canvas.
+	guardEncode: to === 'webp',
+	showSaving: to === 'webp',
+	decodeHint: src.decodeHint,
+};
+---
+
+<section class="mt-10 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-7">
+	{/* Browser-support notice — revealed by the script when the browser cannot
+	    encode the target format. Only ever shown for WebP output. */}
+	<p
+		id="support-notice"
+		class="mb-4 hidden rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 transition-colors duration-300 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300"
+	>
+	</p>
+
+	<!-- Drag-and-drop zone + file input -->
+	<div
+		id="drop-zone"
+		class="relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-5 py-12 text-center transition-colors duration-200 dark:border-slate-600 dark:bg-slate-900/40"
+		tabindex="0"
+		role="button"
+		aria-label={`Drop ${src.label} files here or click to browse`}
+	>
+		<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-400 transition-colors duration-300 dark:text-slate-500" aria-hidden="true">
+			<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+			<polyline points="17 8 12 3 7 8" />
+			<line x1="12" y1="3" x2="12" y2="15" />
+		</svg>
+		<p class="text-sm text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
+			<span class="font-semibold">Drop {src.label} files here</span> or
+		</p>
+		<label
+			for="file-input"
+			class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-300 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:hover:bg-emerald-400"
+		>
+			Browse files
+		</label>
+		<input id="file-input" type="file" accept={src.accept} multiple class="sr-only" />
+		<p class="text-xs text-neutral-400 transition-colors duration-300 dark:text-slate-500">
+			{src.label} only · Multiple files supported
+		</p>
+	</div>
+
+	<!-- Inline error message -->
+	<p id="error-message" role="alert" class="mt-3 hidden rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 transition-colors duration-300 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"></p>
+
+	<!-- Converted files grid -->
+	<ul id="file-list" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Converted files"></ul>
+
+	<!-- Privacy note -->
+	<p class="mt-4 flex items-start gap-2 text-xs text-neutral-500 transition-colors duration-300 dark:text-slate-400">
+		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-none text-emerald-500" aria-hidden="true">
+			<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+			<path d="M9 12l2 2 4-4" />
+		</svg>
+		<span>100% Private — Your images are processed locally in your browser and never uploaded to a server.</span>
+	</p>
+</section>
+
+{/* Conversion logic — 100% client-side, native decode + Canvas API. No
+   external libraries, no server calls. `define:vars` injects the per-page
+   format config, which is the only thing that differs between converter
+   pages. */}
+<script is:inline define:vars={{ cfg: config }}>
+	document.addEventListener('DOMContentLoaded', function () {
+		var dropZone = document.getElementById('drop-zone');
+		var fileInput = document.getElementById('file-input');
+		var fileList = document.getElementById('file-list');
+		var errorMessage = document.getElementById('error-message');
+		var supportNotice = document.getElementById('support-notice');
+		if (!dropZone || !fileInput || !fileList) return;
+
+		/* Rebuilt here because a RegExp cannot survive JSON serialization
+		   through define:vars. Matches ".jpg"/".jpeg" etc. at end of name. */
+		var SRC_EXT = new RegExp('\\.(?:' + cfg.srcExts.join('|') + ')$', 'i');
+
+		/* Can this browser encode the target format from a canvas? Safari
+		   returns a PNG data URL when asked for WebP, so sniff the prefix
+		   rather than trusting the call to fail. Only meaningful for WebP;
+		   every browser can encode JPG and PNG. */
+		var CAN_ENCODE = true;
+		if (cfg.guardEncode) {
+			try {
+				CAN_ENCODE =
+					document.createElement('canvas').toDataURL(cfg.outMime).indexOf('data:' + cfg.outMime) === 0;
+			} catch (e) {
+				CAN_ENCODE = false;
+			}
+			if (!CAN_ENCODE && supportNotice) {
+				supportNotice.textContent =
+					'Your browser cannot export ' +
+					cfg.outLabel +
+					' images (Safari does not support ' +
+					cfg.outLabel +
+					' encoding). Open this page in Chrome, Edge, or Firefox to convert.';
+				supportNotice.classList.remove('hidden');
+			}
+		}
+
+		function showError(msg) {
+			errorMessage.textContent = msg;
+			errorMessage.classList.remove('hidden');
+		}
+		function clearError() {
+			errorMessage.textContent = '';
+			errorMessage.classList.add('hidden');
+		}
+
+		/* Human-readable byte size for the file size display. */
+		function formatBytes(bytes) {
+			if (bytes < 1024) return bytes + ' B';
+			if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+			return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+		}
+
+		/* Some browsers report a generic or empty MIME for less common formats,
+		   so accept an extension match as a fallback. */
+		function isAccepted(file) {
+			return file.type === cfg.srcMime || SRC_EXT.test(file.name);
+		}
+
+		/* Decode the source via the browser's native decoder, redraw onto a
+		   canvas, and re-encode to the target format. */
+		function convertFile(file) {
+			return new Promise(function (resolve, reject) {
+				if (!isAccepted(file)) {
+					reject(new Error('"' + file.name + '" is not a ' + cfg.srcLabel + ' file.'));
+					return;
+				}
+				if (!CAN_ENCODE) {
+					reject(
+						new Error('This browser cannot encode ' + cfg.outLabel + ' — use Chrome, Edge, or Firefox.')
+					);
+					return;
+				}
+
+				var objectURL = URL.createObjectURL(file);
+				var img = new Image();
+				img.onload = function () {
+					try {
+						var canvas = document.createElement('canvas');
+						canvas.width = img.naturalWidth;
+						canvas.height = img.naturalHeight;
+						var ctx = canvas.getContext('2d');
+						/* JPG has no alpha channel — without a white fill,
+						   transparent regions composite to black. Formats that
+						   keep alpha are left on a transparent canvas. */
+						if (cfg.fillWhite) {
+							ctx.fillStyle = '#ffffff';
+							ctx.fillRect(0, 0, canvas.width, canvas.height);
+						}
+						ctx.drawImage(img, 0, 0);
+
+						var done = function (blob) {
+							URL.revokeObjectURL(objectURL); // free the decoded source
+							/* Verify what actually came back. A browser that
+							   cannot encode the target silently returns PNG, and
+							   saving that under a .webp name would hand the user
+							   a file that lies about its own format. */
+							if (!blob || (cfg.guardEncode && blob.type !== cfg.outMime)) {
+								reject(
+									new Error(
+										'Could not encode "' + file.name + '" as ' + cfg.outLabel + ' in this browser.'
+									)
+								);
+								return;
+							}
+							resolve(blob);
+						};
+
+						if (cfg.quality === null) {
+							canvas.toBlob(done, cfg.outMime);
+						} else {
+							canvas.toBlob(done, cfg.outMime, cfg.quality);
+						}
+					} catch (err) {
+						URL.revokeObjectURL(objectURL);
+						reject(err);
+					}
+				};
+				img.onerror = function () {
+					URL.revokeObjectURL(objectURL);
+					reject(
+						new Error(
+							'Could not decode "' + file.name + '"' + (cfg.decodeHint ? ' — ' + cfg.decodeHint : '.')
+						)
+					);
+				};
+				img.src = objectURL;
+			});
+		}
+
+		/* Build one <li> card per file: thumbnail, name, status, download. */
+		function createFileCard(file, index) {
+			var li = document.createElement('li');
+			li.className =
+				'flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 transition-colors duration-300 dark:border-slate-700 dark:bg-slate-900/40';
+			li.setAttribute('data-index', String(index));
+
+			/* Thumbnail — the source file while converting, swapped for the
+			   converted blob once ready so it reflects the real output. */
+			var thumb = document.createElement('img');
+			thumb.className = 'h-14 w-14 flex-none rounded-lg object-cover bg-white dark:bg-slate-800';
+			thumb.alt = 'Preview of ' + file.name;
+			thumb.src = URL.createObjectURL(file);
+			li.appendChild(thumb);
+
+			var meta = document.createElement('div');
+			meta.className = 'min-w-0 flex-1';
+			var name = document.createElement('p');
+			name.className = 'truncate text-sm font-medium text-neutral-900 dark:text-white';
+			name.textContent = file.name;
+			var status = document.createElement('p');
+			status.className = 'mt-0.5 text-xs text-neutral-500 dark:text-slate-400';
+			status.textContent = 'Converting… ' + formatBytes(file.size);
+			meta.appendChild(name);
+			meta.appendChild(status);
+			li.appendChild(meta);
+
+			var btn = document.createElement('button');
+			btn.type = 'button';
+			btn.disabled = true;
+			btn.className =
+				'inline-flex flex-none items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors duration-300 hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-emerald-500 dark:hover:bg-emerald-400';
+			btn.innerHTML =
+				'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download ' +
+				cfg.outLabel;
+			li.appendChild(btn);
+
+			fileList.appendChild(li);
+
+			convertFile(file)
+				.then(function (blob) {
+					var dlURL = URL.createObjectURL(blob);
+					var line = 'Done · ' + cfg.outLabel + ' ' + formatBytes(blob.size);
+					/* Size saving is the point of converting to WebP, so show
+					   it — but only when the file actually got smaller. */
+					if (cfg.showSaving && file.size > 0) {
+						var saved = Math.round((1 - blob.size / file.size) * 100);
+						if (saved > 0) line += ' · ' + saved + '% smaller';
+					}
+					status.textContent = line;
+					btn.disabled = false;
+					btn.addEventListener('click', function () {
+						var a = document.createElement('a');
+						a.href = dlURL;
+						a.download = file.name.replace(SRC_EXT, '') + cfg.outExt;
+						document.body.appendChild(a);
+						a.click();
+						a.remove();
+					});
+					try {
+						URL.revokeObjectURL(thumb.src);
+					} catch (e) {}
+					thumb.src = dlURL;
+					thumb.alt = 'Converted ' + cfg.outLabel + ' of ' + file.name;
+				})
+				.catch(function (err) {
+					status.textContent = err.message || 'Conversion failed.';
+					status.classList.remove('text-neutral-500', 'dark:text-slate-400');
+					status.classList.add('text-red-600', 'dark:text-red-400');
+					btn.classList.add('hidden');
+					try {
+						URL.revokeObjectURL(thumb.src);
+					} catch (e) {}
+				});
+		}
+
+		/* Accept a FileList or array: convert what matches, and report the
+		   rest in one message rather than one error per rejected file. */
+		function handleFiles(files) {
+			clearError();
+			if (!files || !files.length) return;
+			var arr = Array.prototype.slice.call(files);
+			var rejected = [];
+			var valid = [];
+			arr.forEach(function (f) {
+				if (isAccepted(f)) valid.push(f);
+				else rejected.push(f.name);
+			});
+			if (rejected.length) {
+				showError(
+					'Skipped non-' +
+						cfg.srcLabel +
+						' file' +
+						(rejected.length > 1 ? 's' : '') +
+						': ' +
+						rejected.join(', ')
+				);
+			}
+			valid.forEach(function (f, i) {
+				createFileCard(f, fileList.children.length + i);
+			});
+		}
+
+		/* Clicking anywhere on the zone opens the picker — except on the
+		   Browse label itself, which already triggers it via `for`. Letting
+		   both fire would open the dialog twice. */
+		dropZone.addEventListener('click', function (e) {
+			if (e.target === fileInput || e.target.closest('label[for="file-input"]')) return;
+			fileInput.click();
+		});
+		dropZone.addEventListener('keydown', function (e) {
+			if (e.key === 'Enter' || e.key === ' ') {
+				e.preventDefault();
+				fileInput.click();
+			}
+		});
+
+		fileInput.addEventListener('change', function () {
+			handleFiles(fileInput.files);
+			fileInput.value = ''; // let the same file be re-selected later
+		});
+
+		/* Drag-and-drop. dragenter/dragleave fire for child elements too, so
+		   count depth rather than clearing on the first leave. */
+		var dragDepth = 0;
+		function setActive(active) {
+			if (active) {
+				dropZone.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/30');
+				dropZone.classList.remove('border-neutral-300', 'dark:border-slate-600', 'bg-neutral-50', 'dark:bg-slate-900/40');
+			} else {
+				dropZone.classList.remove('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/30');
+				dropZone.classList.add('border-neutral-300', 'dark:border-slate-600', 'bg-neutral-50', 'dark:bg-slate-900/40');
+			}
+		}
+		dropZone.addEventListener('dragenter', function (e) {
+			e.preventDefault();
+			dragDepth++;
+			setActive(true);
+		});
+		dropZone.addEventListener('dragover', function (e) {
+			e.preventDefault();
+		});
+		dropZone.addEventListener('dragleave', function (e) {
+			e.preventDefault();
+			dragDepth--;
+			if (dragDepth <= 0) {
+				dragDepth = 0;
+				setActive(false);
+			}
+		});
+		dropZone.addEventListener('drop', function (e) {
+			e.preventDefault();
+			dragDepth = 0;
+			setActive(false);
+			if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+		});
+		/* Without these, dropping outside the zone makes the browser navigate
+		   away to the dropped file. */
+		window.addEventListener('dragover', function (e) {
+			e.preventDefault();
+		});
+		window.addEventListener('drop', function (e) {
+			e.preventDefault();
+		});
+	});
+</script>

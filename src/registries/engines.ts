@@ -84,5 +84,12 @@ export const engineMap: Record<ToolEngine, EngineEntry> = {
 	// null from resolveEngine when an engine has no entry yet.
 	crop: { Component: null, props: () => ({}) },
 	export: { Component: null, props: () => ({}) },
+	// convert IS built, but deliberately has no entry here. Its pages are
+	// standalone .astro routes (one per format pair) composing
+	// FormatConverter.astro — an Astro component, not a React island — so there
+	// is nothing for [slug].astro to mount. Those pages consume the registry
+	// directly via requireRoute() instead of going through this map. A null
+	// entry keeps the Record<ToolEngine, …> exhaustive without implying the
+	// tool is unimplemented.
 	convert: { Component: null, props: () => ({}) },
 };

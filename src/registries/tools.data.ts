@@ -49,4 +49,27 @@ export const toolRegistry: ToolRegistry = [
 		outputs: ['jpeg', 'png', 'webp'],
 		supportsPresets: false,
 	},
+	{
+		/**
+		 * The format converter. A format pair is not a platform shape, so
+		 * `supportsPresets: false` and its intents carry presetId: null — what
+		 * distinguishes them is their keywords.
+		 *
+		 * Unlike the other three, this tool is not rendered through
+		 * [slug].astro's engine map: each format pair is a standalone page that
+		 * composes FormatConverter.astro (or, for HEIC, the React
+		 * ImageConverter, which needs the heic2any WASM decoder). It is
+		 * registered here so its routes get the same URL and keyword governance
+		 * as everything else.
+		 *
+		 * `accepts` includes heic/avif because the pages collectively decode
+		 * them; `outputs` excludes avif because no browser canvas can encode it.
+		 */
+		id: 'convert',
+		name: 'Convert Image Format',
+		engine: 'convert',
+		accepts: ['jpeg', 'png', 'webp', 'heic', 'avif'],
+		outputs: ['jpeg', 'png', 'webp'],
+		supportsPresets: false,
+	},
 ] satisfies ToolDefinition[];

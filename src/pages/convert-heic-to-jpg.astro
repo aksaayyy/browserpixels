@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { requireRoute } from '../registries/resolver';
 import ImageConverter from '../components/ImageConverter.tsx';
 import ThemeToggle from '../components/ThemeToggle.tsx';
 
@@ -41,11 +42,17 @@ const faqs = [
 		answer: 'No. The converter performs 100% of its work inside your browser. When you select an image, it is read into memory locally and processed there; nothing is ever sent to a server. You can even use the tool offline once the page has loaded.',
 	},
 ];
+/* Registry-governed page: identity and SEO copy come from the intent bound
+   to this route in src/registries/, not from literals here. requireRoute
+   throws at build time if that binding goes missing, so the registry cannot
+   quietly stop being the source of truth. */
+const route = requireRoute('convert-heic-to-jpg');
+
 ---
 
 <Layout
-	title="Free HEIC to JPG Converter | Convert HEIC to JPG Online, 100% Private"
-	description="Convert HEIC to JPG free and 100% in your browser. No uploads, no sign-up. A private HEIC to JPG converter that also converts WebP to JPG instantly on iPhone and Windows."
+	title={route.seoTitle}
+	description={route.seoDescription}
 	keywords="HEIC to JPG, convert HEIC to JPG, how to convert HEIC to JPG, HEIC to JPG converter, HEIC converter, how to change HEIC to JPG, how to convert HEIC to JPG on Windows, HEIC to JPG converter free, WebP to PNG, WebP to JPG, convert WebP to JPG, WebP to JPEG, WebP to JPG converter, WebP converter, convert to WebP, WebP file to JPG, .webp to JPG"
 	canonicalPath="/convert-heic-to-jpg"
 	appName="Free HEIC to JPG Converter"

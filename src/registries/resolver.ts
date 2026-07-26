@@ -102,3 +102,33 @@ export function resolveRoute(slug: string): ResolvedRoute | null {
 		seoDescription: intent.seoDescription,
 	};
 }
+
+/**
+ * Same lookup as `resolveRoute`, but throws instead of returning null.
+ *
+ * The graceful-null contract above exists for `[slug].astro`, which renders a
+ * mix of registered and not-yet-registered routes and must degrade to the
+ * use-case row for the latter. A page that is registry-governed by design has
+ * the opposite requirement: if its binding is missing there is no sensible
+ * fallback, and silently rendering an empty <title> would be far worse than
+ * failing. Since this runs inside getStaticPaths/frontmatter, throwing fails
+ * the build — the registry cannot quietly stop being the source of truth.
+ *
+ * Use this from standalone pages that declare themselves registry-governed;
+ * use `resolveRoute` where a miss is a legitimate outcome.
+ *
+ * @param slug the URL slug without a leading slash.
+ * @throws if the slug has no canonical URL row, or its intent/tool binding is broken.
+ */
+export function requireRoute(slug: string): ResolvedRoute {
+	const resolved = resolveRoute(slug);
+	if (!resolved) {
+		throw new Error(
+			`requireRoute("${slug}"): no registry binding found. This page declares itself ` +
+				`registry-governed, so its route needs a row in urls.data.ts pointing at an ` +
+				`intent in intents.data.ts (whose toolId must exist in tools.data.ts). ` +
+				`Run \`npm run validate\` to see which link is missing.`
+		);
+	}
+	return resolved;
+}

@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { requireRoute } from '../registries/resolver';
 import ThemeToggle from '../components/ThemeToggle.tsx';
+import FormatConverter from '../components/FormatConverter.astro';
 
 /* FAQ array — single source of truth. Renders BOTH the visible <details>
    accordion below AND the FAQPage JSON-LD schema, so the structured data
@@ -40,11 +42,17 @@ const faqs = [
 		answer: 'Yes, completely. The JPG to PNG converter is free with no hidden fees, no sign-up, no watermarks, and no limits on the number of images you can convert. It is supported by ads on the page, never by selling your data.',
 	},
 ];
+/* Registry-governed page: identity and SEO copy come from the intent bound
+   to this route in src/registries/, not from literals here. requireRoute
+   throws at build time if that binding goes missing, so the registry cannot
+   quietly stop being the source of truth. */
+const route = requireRoute('convert-jpg-to-png');
+
 ---
 
 <Layout
-	title="JPG to PNG Converter — Free & Private | BrowserPixels"
-	description="Convert JPG images to PNG losslessly in your browser. 100% free, no uploads, completely private — no quality loss, no watermark."
+	title={route.seoTitle}
+	description={route.seoDescription}
 	keywords="JPG to PNG, convert JPG to PNG, JPG to PNG converter, JPEG to PNG, convert JPG to PNG online, free JPG to PNG converter, change JPG to PNG, .jpg to PNG, convert JPG file to PNG, private JPG converter, lossless JPG to PNG"
 	canonicalPath="/convert-jpg-to-png"
 	ogImage="/web-app-manifest-512x512.png"
@@ -90,51 +98,7 @@ const faqs = [
 			</p>
 		</section>
 
-		<!-- Tool card -->
-		<section class="mt-10 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-7">
-			<!-- Drag-and-drop zone + file input -->
-			<div
-				id="drop-zone"
-				class="relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-5 py-12 text-center transition-colors duration-200 dark:border-slate-600 dark:bg-slate-900/40"
-				tabindex="0"
-				role="button"
-				aria-label="Drop JPG files here or click to browse"
-			>
-				<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-400 transition-colors duration-300 dark:text-slate-500" aria-hidden="true">
-					<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-					<polyline points="17 8 12 3 7 8" />
-					<line x1="12" y1="3" x2="12" y2="15" />
-				</svg>
-				<p class="text-sm text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
-					<span class="font-semibold">Drop JPG files here</span> or
-				</p>
-				<label
-					for="file-input"
-					class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-300 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:hover:bg-emerald-400"
-				>
-					Browse files
-				</label>
-				<input id="file-input" type="file" accept="image/jpeg" multiple class="sr-only" />
-				<p class="text-xs text-neutral-400 transition-colors duration-300 dark:text-slate-500">
-					JPG only · Multiple files supported
-				</p>
-			</div>
-
-			<!-- Inline error message -->
-			<p id="error-message" role="alert" class="mt-3 hidden rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 transition-colors duration-300 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"></p>
-
-			<!-- Converted files grid -->
-			<ul id="file-list" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Converted files"></ul>
-
-			<!-- Privacy note -->
-			<p class="mt-4 flex items-start gap-2 text-xs text-neutral-500 transition-colors duration-300 dark:text-slate-400">
-				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-none text-emerald-500" aria-hidden="true">
-					<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-					<path d="M9 12l2 2 4-4" />
-				</svg>
-				<span>100% Private — Your images are processed locally in your browser and never uploaded to a server.</span>
-			</p>
-		</section>
+		<FormatConverter from="jpg" to="png" />
 
 		{/* Cross-links to the other tools — each format converter links to its
 		   siblings so the formats interlink and topical authority compounds. */}
@@ -256,232 +220,5 @@ const faqs = [
 				},
 			})),
 		})} />
-
-		{/* Conversion logic — 100% client-side, native Canvas API. Wrapped in a
-		   DOMContentLoaded listener so it only runs after the DOM is parsed.
-		   No external libraries, no server calls. */}
-		<script is:inline>
-			document.addEventListener('DOMContentLoaded', function () {
-				var dropZone = document.getElementById('drop-zone');
-				var fileInput = document.getElementById('file-input');
-				var fileList = document.getElementById('file-list');
-				var errorMessage = document.getElementById('error-message');
-
-				/* The format we accept and produce this page for. */
-				var SRC_MIME = 'image/jpeg';
-				var SRC_EXT = /\.(?:jpg|jpeg)$/i;
-				var OUT_EXT = '.png';
-
-				function showError(msg) {
-					errorMessage.textContent = msg;
-					errorMessage.classList.remove('hidden');
-				}
-				function clearError() {
-					errorMessage.textContent = '';
-					errorMessage.classList.add('hidden');
-				}
-
-				/* Human-readable byte size for the converted file size display. */
-				function formatBytes(bytes) {
-					if (bytes < 1024) return bytes + ' B';
-					if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-					return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-				}
-
-				function isAccepted(file) {
-					return file.type === SRC_MIME || SRC_EXT.test(file.name);
-				}
-
-				/* Decode a JPG File via an Image + canvas, re-encode as PNG blob. */
-				function convertFile(file) {
-					return new Promise(function (resolve, reject) {
-						if (!isAccepted(file)) {
-							reject(new Error('"' + file.name + '" is not a JPG file.'));
-							return;
-						}
-
-						var objectURL = URL.createObjectURL(file);
-						var img = new Image();
-						img.onload = function () {
-							try {
-								var canvas = document.createElement('canvas');
-								canvas.width = img.naturalWidth;
-								canvas.height = img.naturalHeight;
-								/* PNG supports an alpha channel — do NOT fill a
-								   background, so transparency is preserved. PNG is
-								   lossless so no quality argument is passed. */
-								var ctx = canvas.getContext('2d');
-								ctx.drawImage(img, 0, 0);
-
-								canvas.toBlob(
-									function (blob) {
-										URL.revokeObjectURL(objectURL); // free memory
-										if (!blob) {
-											reject(new Error('Could not encode "' + file.name + '" as PNG.'));
-											return;
-										}
-										resolve(blob);
-									},
-									'image/png'
-								);
-							} catch (err) {
-								URL.revokeObjectURL(objectURL);
-								reject(err);
-							}
-						};
-						img.onerror = function () {
-							URL.revokeObjectURL(objectURL);
-							reject(new Error('Could not decode "' + file.name + '".'));
-						};
-						img.src = objectURL;
-					});
-				}
-
-				/* Build one <li> card per file: thumbnail, name, sizes, download. */
-				function createFileCard(file, index) {
-					var li = document.createElement('li');
-					li.className = 'flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 transition-colors duration-300 dark:border-slate-700 dark:bg-slate-900/40';
-					li.setAttribute('data-index', String(index));
-
-					/* Thumbnail (the source JPG, shown while converting). */
-					var thumb = document.createElement('img');
-					thumb.className = 'h-14 w-14 flex-none rounded-lg object-cover bg-white dark:bg-slate-800';
-					thumb.alt = 'Preview of ' + file.name;
-					thumb.src = URL.createObjectURL(file);
-					li.appendChild(thumb);
-
-					/* Name + status column. */
-					var meta = document.createElement('div');
-					meta.className = 'min-w-0 flex-1';
-					var name = document.createElement('p');
-					name.className = 'truncate text-sm font-medium text-neutral-900 dark:text-white';
-					name.textContent = file.name;
-					var status = document.createElement('p');
-					status.className = 'mt-0.5 text-xs text-neutral-500 dark:text-slate-400';
-					status.textContent = 'Converting… ' + formatBytes(file.size);
-					meta.appendChild(name);
-					meta.appendChild(status);
-					li.appendChild(meta);
-
-					/* Download button — disabled until the blob is ready. */
-					var btn = document.createElement('button');
-					btn.type = 'button';
-					btn.disabled = true;
-					btn.className = 'inline-flex flex-none items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors duration-300 hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-emerald-500 dark:hover:bg-emerald-400';
-					btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download PNG';
-					li.appendChild(btn);
-
-					fileList.appendChild(li);
-
-					/* Replace the thumbnail with the converted blob once ready,
-					   reflecting the actual output the user will download. */
-					convertFile(file).then(function (blob) {
-						var dlURL = URL.createObjectURL(blob);
-						status.textContent = 'Done · PNG ' + formatBytes(blob.size);
-						btn.disabled = false;
-						btn.addEventListener('click', function () {
-							var a = document.createElement('a');
-							a.href = dlURL;
-							a.download = file.name.replace(SRC_EXT, '') + OUT_EXT;
-							document.body.appendChild(a);
-							a.click();
-							a.remove();
-						});
-						/* Revoke the source thumbnail's object URL now that the
-						   converted blob is showing. */
-						try { URL.revokeObjectURL(thumb.src); } catch (e) {}
-						thumb.src = dlURL;
-						thumb.alt = 'Converted PNG of ' + file.name;
-					}).catch(function (err) {
-						status.textContent = err.message || 'Conversion failed.';
-						status.classList.remove('text-neutral-500', 'dark:text-slate-400');
-						status.classList.add('text-red-600', 'dark:text-red-400');
-						btn.classList.add('hidden');
-						try { URL.revokeObjectURL(thumb.src); } catch (e) {}
-					});
-				}
-
-				/* Handle a FileList or array of files — reject non-target files,
-				   convert the rest, and surface a single inline error for rejects. */
-				function handleFiles(files) {
-					clearError();
-					if (!files || !files.length) return;
-					var arr = Array.prototype.slice.call(files);
-					var rejected = [];
-					var valid = [];
-					arr.forEach(function (f) {
-						if (isAccepted(f)) {
-							valid.push(f);
-						} else {
-							rejected.push(f.name);
-						}
-					});
-					if (rejected.length) {
-						showError('Skipped non-JPG file' + (rejected.length > 1 ? 's' : '') + ': ' + rejected.join(', '));
-					}
-					valid.forEach(function (f, i) {
-						createFileCard(f, fileList.children.length + i);
-					});
-				}
-
-				/* Open the file picker when clicking anywhere on the drop zone
-				   (but not when clicking the Browse label/input itself). */
-				dropZone.addEventListener('click', function (e) {
-					if (e.target === fileInput || e.target.closest('label[for="file-input"]')) return;
-					fileInput.click();
-				});
-				dropZone.addEventListener('keydown', function (e) {
-					if (e.key === 'Enter' || e.key === ' ') {
-						e.preventDefault();
-						fileInput.click();
-					}
-				});
-
-				fileInput.addEventListener('change', function () {
-					handleFiles(fileInput.files);
-					fileInput.value = ''; // allow re-selecting the same file later
-				});
-
-				/* Drag-and-drop — highlight the zone and prevent the browser from
-				   opening dropped files as a full-page navigation. */
-				var dragDepth = 0;
-				function setActive(active) {
-					if (active) {
-						dropZone.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/30');
-						dropZone.classList.remove('border-neutral-300', 'dark:border-slate-600', 'bg-neutral-50', 'dark:bg-slate-900/40');
-					} else {
-						dropZone.classList.remove('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/30');
-						dropZone.classList.add('border-neutral-300', 'dark:border-slate-600', 'bg-neutral-50', 'dark:bg-slate-900/40');
-					}
-				}
-				dropZone.addEventListener('dragenter', function (e) {
-					e.preventDefault();
-					dragDepth++;
-					setActive(true);
-				});
-				dropZone.addEventListener('dragover', function (e) {
-					e.preventDefault();
-				});
-				dropZone.addEventListener('dragleave', function (e) {
-					e.preventDefault();
-					dragDepth--;
-					if (dragDepth <= 0) {
-						dragDepth = 0;
-						setActive(false);
-					}
-				});
-				dropZone.addEventListener('drop', function (e) {
-					e.preventDefault();
-					dragDepth = 0;
-					setActive(false);
-					if (e.dataTransfer && e.dataTransfer.files) {
-						handleFiles(e.dataTransfer.files);
-					}
-				});
-				/* Prevent the browser from intercepting a drop outside the zone. */
-				window.addEventListener('dragover', function (e) { e.preventDefault(); });
-				window.addEventListener('drop', function (e) { e.preventDefault(); });
-			});
-		</script>
 	</main>
 </Layout>

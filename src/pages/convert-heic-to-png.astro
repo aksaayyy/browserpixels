@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { requireRoute } from '../registries/resolver';
 import ImageConverter from '../components/ImageConverter.tsx';
 import ThemeToggle from '../components/ThemeToggle.tsx';
 
@@ -41,11 +42,17 @@ const faqs = [
 		answer: 'No. The converter performs 100% of its work inside your browser. When you select an image, it is read into memory locally and processed there; nothing is ever sent to a server. You can even use the tool offline once the page has loaded.',
 	},
 ];
+/* Registry-governed page: identity and SEO copy come from the intent bound
+   to this route in src/registries/, not from literals here. requireRoute
+   throws at build time if that binding goes missing, so the registry cannot
+   quietly stop being the source of truth. */
+const route = requireRoute('convert-heic-to-png');
+
 ---
 
 <Layout
-	title="Free HEIC to PNG Converter | Convert HEIC to PNG Online, Lossless & Private"
-	description="Convert HEIC to PNG free and 100% in your browser. Lossless HEIC to PNG conversion that preserves transparency. No uploads, no sign-up. Works on iPhone and Windows."
+	title={route.seoTitle}
+	description={route.seoDescription}
 	keywords="HEIC to PNG, convert HEIC to PNG, how to convert HEIC to PNG, HEIC to PNG converter, HEIC converter, how to change HEIC to PNG, how to convert HEIC to PNG on Windows, HEIC to PNG converter free, HEIC to PNG lossless, HEIC to PNG with transparency, HEIC to PNG alpha"
 	canonicalPath="/convert-heic-to-png"
 	appName="Free HEIC to PNG Converter"
