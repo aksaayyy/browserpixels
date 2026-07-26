@@ -1,0 +1,487 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ThemeToggle from '../components/ThemeToggle.tsx';
+
+/* FAQ array — single source of truth. Renders BOTH the visible <details>
+   accordion below AND the FAQPage JSON-LD schema, so the structured data
+   can never drift from the on-page text (Google requires them to match for
+   rich results, and penalises mismatches). */
+const faqs = [
+	{
+		question: 'How do I convert JPG to PNG?',
+		answer: 'Drag a JPG file onto the converter above (or click to browse and pick one or more images). The tool reads the file in your browser, decodes the JPG pixels using the native Canvas API, and re-encodes the result as a lossless PNG. The whole process runs client-side, so your image never leaves your device. Click "Download PNG" on each file to save the converted copy.',
+	},
+	{
+		question: 'Is this JPG to PNG converter safe and private?',
+		answer: 'Yes. Our JPG to PNG converter runs entirely client-side in your browser. Your JPG files are decoded and re-encoded as PNG on your own device using JavaScript and the native Canvas API — they are never transmitted over the internet. There is no server-side processing, no temporary storage, and no third party that can access your images. You can even use the tool offline once the page has loaded.',
+	},
+	{
+		question: 'How do I convert JPG to PNG on Windows or Mac?',
+		answer: 'Open this page in any browser on Windows or Mac, drop your JPG files onto the converter, and download the resulting PNGs. Because the conversion runs in the browser using native JPG decoding built into every modern browser, no extra software is needed. The output PNGs open on any device immediately.',
+	},
+	{
+		question: 'How do I convert JPG to PNG on iPhone or Android?',
+		answer: 'Open this page in Safari (iPhone) or Chrome (Android), tap the converter to pick a JPG image from your library or the Files app, and the image is decoded and re-encoded as PNG entirely on the device. Nothing is uploaded, and you can save the finished PNG straight back to Photos or share it as usual.',
+	},
+	{
+		question: 'How do I convert JPG to PNG without losing quality?',
+		answer: 'PNG is a lossless format, so re-encoding a JPG as PNG preserves every pixel of the decoded image — the round trip adds no compression artifacts. Note that JPG itself is already lossy, so any detail the original JPG discarded is gone permanently; converting to PNG simply stops any further loss. This makes PNG the right choice when you plan to keep editing or re-saving the image and want to avoid compounding JPG artifacts.',
+	},
+	{
+		question: 'Does converting JPG to PNG make the file bigger?',
+		answer: 'Usually yes. PNG is lossless and tends to produce larger files than JPG, especially for photographs with lots of detail and color variation. The trade-off is quality: PNG keeps every pixel exactly, while JPG trades detail for a smaller size. If file size matters more than perfect fidelity, keep the JPG or use our compressor instead; if quality or further editing matters more, the larger PNG is worth it.',
+	},
+	{
+		question: 'Can I convert multiple JPG files to PNG at once?',
+		answer: 'Yes. Drop several JPG images onto the converter at the same time and each one is decoded and re-encoded locally, one after another. Because there is no server, you are not capped by a per-day quota the way free server-based converters often limit you. A Download button appears next to each converted file.',
+	},
+	{
+		question: 'Is this JPG to PNG converter free?',
+		answer: 'Yes, completely. The JPG to PNG converter is free with no hidden fees, no sign-up, no watermarks, and no limits on the number of images you can convert. It is supported by ads on the page, never by selling your data.',
+	},
+];
+---
+
+<Layout
+	title="JPG to PNG Converter — Free & Private | BrowserPixels"
+	description="Convert JPG images to PNG losslessly in your browser. 100% free, no uploads, completely private — no quality loss, no watermark."
+	keywords="JPG to PNG, convert JPG to PNG, JPG to PNG converter, JPEG to PNG, convert JPG to PNG online, free JPG to PNG converter, change JPG to PNG, .jpg to PNG, convert JPG file to PNG, private JPG converter, lossless JPG to PNG"
+	canonicalPath="/convert-jpg-to-png"
+	ogImage="/web-app-manifest-512x512.png"
+	appName="JPG to PNG Converter"
+	appDescription="Free, 100% private JPG to PNG converter that runs entirely in your browser using the native Canvas API. Convert JPG to PNG losslessly with no uploads, no sign-up, and no watermarks. Works on iPhone, Android, Windows, and Mac."
+	appFeatureList={[
+		'Convert JPG to PNG losslessly',
+		'Batch convert multiple JPG files',
+		'100% pixel-preserving PNG output',
+		'100% client-side processing via the Canvas API',
+		'No uploads and no sign-up',
+		'Works offline after first load',
+	]}
+	appIdSlug="jpg-to-png-app"
+>
+	<!-- Dark mode toggle — fixed top-right, above all content -->
+	<div class="fixed right-4 top-4 z-50 sm:right-6 sm:top-6">
+		<ThemeToggle client:load />
+	</div>
+
+	<main class="mx-auto flex min-h-screen max-w-3xl flex-col px-5 py-14 transition-colors duration-300 sm:py-20">
+		<!-- Hero -->
+		<section class="flex flex-col items-center text-center">
+			<div class="mb-6 flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-medium text-emerald-700 transition-colors duration-300 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+				<span class="flex h-2 w-2 rounded-full bg-emerald-500" />
+				100% Private · Nothing leaves your device
+			</div>
+
+			<!-- Converter icon — emerald tile that lifts in dark mode -->
+			<div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500 shadow-lg shadow-emerald-500/25 transition-colors duration-300 dark:bg-emerald-400 dark:shadow-emerald-500/40">
+				<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<rect x="3" y="3" width="18" height="18" rx="2" />
+					<circle cx="8.5" cy="8.5" r="1.5" />
+					<path d="M21 15l-5-5L5 21" />
+				</svg>
+			</div>
+
+			<h1 class="mt-6 text-3xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-4xl">
+				JPG to PNG Converter
+			</h1>
+			<p class="mt-3 max-w-xl text-base text-neutral-500 transition-colors duration-300 dark:text-slate-400 sm:text-lg">
+				Convert JPG images to PNG losslessly, 100% in your browser. Every pixel of the decoded image is preserved — drop one file or a whole batch, your images are decoded with the native Canvas API and never uploaded to a server.
+			</p>
+		</section>
+
+		<!-- Tool card -->
+		<section class="mt-10 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-7">
+			<!-- Drag-and-drop zone + file input -->
+			<div
+				id="drop-zone"
+				class="relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-5 py-12 text-center transition-colors duration-200 dark:border-slate-600 dark:bg-slate-900/40"
+				tabindex="0"
+				role="button"
+				aria-label="Drop JPG files here or click to browse"
+			>
+				<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="text-neutral-400 transition-colors duration-300 dark:text-slate-500" aria-hidden="true">
+					<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+					<polyline points="17 8 12 3 7 8" />
+					<line x1="12" y1="3" x2="12" y2="15" />
+				</svg>
+				<p class="text-sm text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
+					<span class="font-semibold">Drop JPG files here</span> or
+				</p>
+				<label
+					for="file-input"
+					class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-300 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:hover:bg-emerald-400"
+				>
+					Browse files
+				</label>
+				<input id="file-input" type="file" accept="image/jpeg" multiple class="sr-only" />
+				<p class="text-xs text-neutral-400 transition-colors duration-300 dark:text-slate-500">
+					JPG only · Multiple files supported
+				</p>
+			</div>
+
+			<!-- Inline error message -->
+			<p id="error-message" role="alert" class="mt-3 hidden rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 transition-colors duration-300 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"></p>
+
+			<!-- Converted files grid -->
+			<ul id="file-list" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Converted files"></ul>
+
+			<!-- Privacy note -->
+			<p class="mt-4 flex items-start gap-2 text-xs text-neutral-500 transition-colors duration-300 dark:text-slate-400">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-none text-emerald-500" aria-hidden="true">
+					<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+					<path d="M9 12l2 2 4-4" />
+				</svg>
+				<span>100% Private — Your images are processed locally in your browser and never uploaded to a server.</span>
+			</p>
+		</section>
+
+		{/* Cross-links to the other tools — each format converter links to its
+		   siblings so the formats interlink and topical authority compounds. */}
+		<section class="mt-6 space-y-2">
+			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
+				<span>Going the other way?</span>
+				<a href="/convert-png-to-jpg" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Convert PNG to JPG here →</a>
+			</div>
+			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
+				<span>Have a WebP instead?</span>
+				<a href="/convert-webp-to-png" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Convert WebP to PNG here →</a>
+			</div>
+			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
+				<span>Sharing the converted PNG?</span>
+				<a href="/remove-exif-metadata" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Strip hidden GPS/EXIF data before you post it →</a>
+			</div>
+			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
+				<span>Need it smaller to send?</span>
+				<a href="/compress-image" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Compress the file here →</a>
+			</div>
+			<div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-200 px-4 py-3 text-center text-sm text-neutral-500 transition-colors duration-300 dark:border-slate-700 dark:text-slate-400">
+				<span>Need it at specific dimensions?</span>
+				<a href="/resize-image" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">Resize your image here →</a>
+			</div>
+		</section>
+
+		{/* SEO content — answers "what is this and why use it" while naturally
+		    covering the main and supporting keywords. Visible, crawlable text. */}
+		<section class="mt-16 space-y-10">
+			<div class="prose-invert">
+				<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
+					About this JPG to PNG converter
+				</h2>
+				<div class="mt-4 space-y-4 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
+					<p>
+						Our free JPG to PNG converter re-encodes JPG files as lossless PNG files — entirely inside your browser. JPG is the workhorse of web photographs because it compresses well, but it is lossy: every time you open and re-save a JPG, it loses a little more detail. PNG is lossless, so converting to PNG stops that decay in its tracks. If you have ever searched "how to convert JPG to PNG" so you can keep editing a photo without compounding artifacts, this tool is the fix. There is no upload step, no account, and no waiting in a queue — you drop in a file and the conversion runs on your own CPU.
+					</p>
+					<p>
+						The privacy guarantee is the core of the tool, but it is also what makes it fast. Because nothing travels across the network, the only limit on speed is your own hardware. A JPG to PNG converter free of limits, watermarks, and sign-up walls is genuinely hard to find — most "free" tools quietly cap file size or batch count to keep their hosting bill down. This one simply does not, because there is no server bill to pay. The work happens with the browser's native Canvas API: the JPG is decoded into memory, the pixel data is re-encoded as a PNG, and the result is handed straight back to you to download.
+					</p>
+					<p>
+						Conversion quality is the whole point of this direction. Because PNG is lossless, the round trip adds no compression artifacts whatsoever — every pixel of the decoded JPG is preserved exactly. It is important to be honest about one thing: a JPG that has already been compressed cannot recover the detail it originally discarded. Converting to PNG simply guarantees no further loss, which is exactly what you want when you plan to keep editing, layering, or re-saving the image and need the fidelity to hold up. The trade-off is file size — PNG is typically larger than JPG, especially for detailed photographs — so reach for JPG to PNG when quality and editability matter more than bytes.
+					</p>
+					<p>
+						The tool is also built for real-world workflows, not single-file demos. Dropping in several images at once works the same way as one — each JPG is decoded and re-encoded locally, in turn, so you can move a whole batch of JPG files to PNG without sitting through uploads or hitting a per-day cap that free server-based converters love to enforce. A Download button appears next to each converted file as it finishes, so you can grab them one at a time. Even if you only ever convert one image at a time, the absence of a queue, a sign-in, or a waiting screen is the difference between a chore and a non-event.
+					</p>
+				</div>
+			</div>
+		</section>
+
+		{/* How it Works + FAQ — SEO content below the tool. The visible text
+		    mirrors the JSON-LD FAQ schema so the structured data is backed by
+		    real, crawlable content (required for rich results and AdSense). */}
+		<section class="mt-16 space-y-10">
+			<!-- How it works -->
+			<div>
+				<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
+					How it works
+				</h2>
+				<div class="mt-4 space-y-4 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
+					<p>
+						Using the converter is a three-step process that happens entirely inside your browser. First, drag a JPG file onto the tool above (or click to browse and select one or more from your device). Second, the file is read into your browser's memory and decoded locally using the native Canvas API — no part of it is ever sent to a server. Third, the decoded pixel data is drawn onto a canvas (with no background fill, so any transparency survives) and re-encoded as a lossless PNG, and a Download button appears so you can save it and open it on any device.
+					</p>
+					<p>
+						<strong class="font-semibold text-neutral-900 dark:text-white">Server-side vs. client-side conversion.</strong> Most online image converters work server-side: when you hit "upload", your photo is transmitted over the internet to a remote server, processed there, and sent back to you. That round trip has real costs — your images leave your device (a privacy concern), you wait on network speed and a shared processing queue (a performance concern), and the operator has to pay for the servers and bandwidth (which is why those tools often show aggressive ads, impose file-size limits, or both).
+					</p>
+					<p>
+						This tool is different. It is <strong class="font-semibold text-neutral-900 dark:text-white">100% client-side</strong>. Decoding the JPG container, reading its compressed pixel data, and re-encoding it as PNG is performed right on your own CPU using the native Canvas API built into every modern browser. Nothing about your image travels across the network at all. You get instant conversions limited only by your own hardware, total privacy, and no file-size caps imposed by someone else's server bill. Browsers decode JPG natively and the Canvas API can encode PNG, so no external libraries are required.
+					</p>
+					<p>
+						The trade-off is that all the work happens on your device, so very large batches of JPG files will briefly use your CPU. For most everyday conversions — a handful of photos — you will not notice it at all, and the round-trip is far faster than waiting on an upload.
+					</p>
+				</div>
+			</div>
+
+			<!-- Frequently asked questions (SEO accordion) — semantic <details>/
+			     <summary> so the questions stay crawlable & accessible without JS,
+			     and they double as click-to-expand UX. Map mirrors the FAQPage
+			     JSON-LD below exactly (single source of truth: the `faqs` array). -->
+			<div>
+				<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">
+					Frequently asked questions
+				</h2>
+				<div class="mt-5 divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 transition-colors duration-300 dark:divide-slate-700 dark:border-slate-700">
+					{faqs.map((faq) => (
+						<details class="group bg-white transition-colors duration-300 open:bg-neutral-50 dark:bg-slate-800 dark:open:bg-slate-700/40">
+							<summary
+								class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-neutral-900 transition-colors duration-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-inset dark:text-white dark:hover:bg-slate-700/40 sm:px-6 sm:text-base"
+							>
+								<span>{faq.question}</span>
+								{/* Disclosure marker — rotates on open. aria-hidden as
+								    summary already implies expand/collapse semantics. */}
+								<svg class="h-5 w-5 flex-none text-neutral-400 transition-transform duration-300 group-open:rotate-180 dark:text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<polyline points="6 9 12 15 18 9" />
+								</svg>
+							</summary>
+							<div class="px-5 pb-5 pt-0 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:px-6 sm:text-base">
+								{faq.answer}
+							</div>
+						</details>
+					))}
+				</div>
+			</div>
+		</section>
+
+		{/* FAQPage structured data — emitted from the same `faqs` array that
+		    renders the visible accordion above, so Google's rich-result
+		    requirement (schema must match on-page text) is guaranteed by
+		    construction. */}
+		<script type="application/ld+json" is:inline set:html={JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'FAQPage',
+			mainEntity: faqs.map((faq) => ({
+				'@type': 'Question',
+				name: faq.question,
+				acceptedAnswer: {
+					'@type': 'Answer',
+					text: faq.answer,
+				},
+			})),
+		})} />
+
+		{/* Conversion logic — 100% client-side, native Canvas API. Wrapped in a
+		   DOMContentLoaded listener so it only runs after the DOM is parsed.
+		   No external libraries, no server calls. */}
+		<script is:inline>
+			document.addEventListener('DOMContentLoaded', function () {
+				var dropZone = document.getElementById('drop-zone');
+				var fileInput = document.getElementById('file-input');
+				var fileList = document.getElementById('file-list');
+				var errorMessage = document.getElementById('error-message');
+
+				/* The format we accept and produce this page for. */
+				var SRC_MIME = 'image/jpeg';
+				var SRC_EXT = /\.(?:jpg|jpeg)$/i;
+				var OUT_EXT = '.png';
+
+				function showError(msg) {
+					errorMessage.textContent = msg;
+					errorMessage.classList.remove('hidden');
+				}
+				function clearError() {
+					errorMessage.textContent = '';
+					errorMessage.classList.add('hidden');
+				}
+
+				/* Human-readable byte size for the converted file size display. */
+				function formatBytes(bytes) {
+					if (bytes < 1024) return bytes + ' B';
+					if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+					return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+				}
+
+				function isAccepted(file) {
+					return file.type === SRC_MIME || SRC_EXT.test(file.name);
+				}
+
+				/* Decode a JPG File via an Image + canvas, re-encode as PNG blob. */
+				function convertFile(file) {
+					return new Promise(function (resolve, reject) {
+						if (!isAccepted(file)) {
+							reject(new Error('"' + file.name + '" is not a JPG file.'));
+							return;
+						}
+
+						var objectURL = URL.createObjectURL(file);
+						var img = new Image();
+						img.onload = function () {
+							try {
+								var canvas = document.createElement('canvas');
+								canvas.width = img.naturalWidth;
+								canvas.height = img.naturalHeight;
+								/* PNG supports an alpha channel — do NOT fill a
+								   background, so transparency is preserved. PNG is
+								   lossless so no quality argument is passed. */
+								var ctx = canvas.getContext('2d');
+								ctx.drawImage(img, 0, 0);
+
+								canvas.toBlob(
+									function (blob) {
+										URL.revokeObjectURL(objectURL); // free memory
+										if (!blob) {
+											reject(new Error('Could not encode "' + file.name + '" as PNG.'));
+											return;
+										}
+										resolve(blob);
+									},
+									'image/png'
+								);
+							} catch (err) {
+								URL.revokeObjectURL(objectURL);
+								reject(err);
+							}
+						};
+						img.onerror = function () {
+							URL.revokeObjectURL(objectURL);
+							reject(new Error('Could not decode "' + file.name + '".'));
+						};
+						img.src = objectURL;
+					});
+				}
+
+				/* Build one <li> card per file: thumbnail, name, sizes, download. */
+				function createFileCard(file, index) {
+					var li = document.createElement('li');
+					li.className = 'flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 transition-colors duration-300 dark:border-slate-700 dark:bg-slate-900/40';
+					li.setAttribute('data-index', String(index));
+
+					/* Thumbnail (the source JPG, shown while converting). */
+					var thumb = document.createElement('img');
+					thumb.className = 'h-14 w-14 flex-none rounded-lg object-cover bg-white dark:bg-slate-800';
+					thumb.alt = 'Preview of ' + file.name;
+					thumb.src = URL.createObjectURL(file);
+					li.appendChild(thumb);
+
+					/* Name + status column. */
+					var meta = document.createElement('div');
+					meta.className = 'min-w-0 flex-1';
+					var name = document.createElement('p');
+					name.className = 'truncate text-sm font-medium text-neutral-900 dark:text-white';
+					name.textContent = file.name;
+					var status = document.createElement('p');
+					status.className = 'mt-0.5 text-xs text-neutral-500 dark:text-slate-400';
+					status.textContent = 'Converting… ' + formatBytes(file.size);
+					meta.appendChild(name);
+					meta.appendChild(status);
+					li.appendChild(meta);
+
+					/* Download button — disabled until the blob is ready. */
+					var btn = document.createElement('button');
+					btn.type = 'button';
+					btn.disabled = true;
+					btn.className = 'inline-flex flex-none items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors duration-300 hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-emerald-500 dark:hover:bg-emerald-400';
+					btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download PNG';
+					li.appendChild(btn);
+
+					fileList.appendChild(li);
+
+					/* Replace the thumbnail with the converted blob once ready,
+					   reflecting the actual output the user will download. */
+					convertFile(file).then(function (blob) {
+						var dlURL = URL.createObjectURL(blob);
+						status.textContent = 'Done · PNG ' + formatBytes(blob.size);
+						btn.disabled = false;
+						btn.addEventListener('click', function () {
+							var a = document.createElement('a');
+							a.href = dlURL;
+							a.download = file.name.replace(SRC_EXT, '') + OUT_EXT;
+							document.body.appendChild(a);
+							a.click();
+							a.remove();
+						});
+						/* Revoke the source thumbnail's object URL now that the
+						   converted blob is showing. */
+						try { URL.revokeObjectURL(thumb.src); } catch (e) {}
+						thumb.src = dlURL;
+						thumb.alt = 'Converted PNG of ' + file.name;
+					}).catch(function (err) {
+						status.textContent = err.message || 'Conversion failed.';
+						status.classList.remove('text-neutral-500', 'dark:text-slate-400');
+						status.classList.add('text-red-600', 'dark:text-red-400');
+						btn.classList.add('hidden');
+						try { URL.revokeObjectURL(thumb.src); } catch (e) {}
+					});
+				}
+
+				/* Handle a FileList or array of files — reject non-target files,
+				   convert the rest, and surface a single inline error for rejects. */
+				function handleFiles(files) {
+					clearError();
+					if (!files || !files.length) return;
+					var arr = Array.prototype.slice.call(files);
+					var rejected = [];
+					var valid = [];
+					arr.forEach(function (f) {
+						if (isAccepted(f)) {
+							valid.push(f);
+						} else {
+							rejected.push(f.name);
+						}
+					});
+					if (rejected.length) {
+						showError('Skipped non-JPG file' + (rejected.length > 1 ? 's' : '') + ': ' + rejected.join(', '));
+					}
+					valid.forEach(function (f, i) {
+						createFileCard(f, fileList.children.length + i);
+					});
+				}
+
+				/* Open the file picker when clicking anywhere on the drop zone
+				   (but not when clicking the Browse label/input itself). */
+				dropZone.addEventListener('click', function (e) {
+					if (e.target === fileInput || e.target.closest('label[for="file-input"]')) return;
+					fileInput.click();
+				});
+				dropZone.addEventListener('keydown', function (e) {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						fileInput.click();
+					}
+				});
+
+				fileInput.addEventListener('change', function () {
+					handleFiles(fileInput.files);
+					fileInput.value = ''; // allow re-selecting the same file later
+				});
+
+				/* Drag-and-drop — highlight the zone and prevent the browser from
+				   opening dropped files as a full-page navigation. */
+				var dragDepth = 0;
+				function setActive(active) {
+					if (active) {
+						dropZone.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/30');
+						dropZone.classList.remove('border-neutral-300', 'dark:border-slate-600', 'bg-neutral-50', 'dark:bg-slate-900/40');
+					} else {
+						dropZone.classList.remove('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/30');
+						dropZone.classList.add('border-neutral-300', 'dark:border-slate-600', 'bg-neutral-50', 'dark:bg-slate-900/40');
+					}
+				}
+				dropZone.addEventListener('dragenter', function (e) {
+					e.preventDefault();
+					dragDepth++;
+					setActive(true);
+				});
+				dropZone.addEventListener('dragover', function (e) {
+					e.preventDefault();
+				});
+				dropZone.addEventListener('dragleave', function (e) {
+					e.preventDefault();
+					dragDepth--;
+					if (dragDepth <= 0) {
+						dragDepth = 0;
+						setActive(false);
+					}
+				});
+				dropZone.addEventListener('drop', function (e) {
+					e.preventDefault();
+					dragDepth = 0;
+					setActive(false);
+					if (e.dataTransfer && e.dataTransfer.files) {
+						handleFiles(e.dataTransfer.files);
+					}
+				});
+				/* Prevent the browser from intercepting a drop outside the zone. */
+				window.addEventListener('dragover', function (e) { e.preventDefault(); });
+				window.addEventListener('drop', function (e) { e.preventDefault(); });
+			});
+		</script>
+	</main>
+</Layout>
