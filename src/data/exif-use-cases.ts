@@ -30,10 +30,10 @@ export const exifUseCases: ExifUseCase[] = [
 	{
 		tool: 'exif',
 		slug: 'remove-gps-data-from-photos',
-		title: 'Remove GPS Data from Photos',
+		title: 'Remove GPS Data from Photos — Free & Private',
 		h1: 'Remove GPS Data from Photos',
 		description:
-			'Strip the hidden GPS coordinates from your photos before you post or share them. Free, 100% in-browser, no upload — your location never leaves your device.',
+			'Strip hidden GPS coordinates from your photos in one click before you post or share them. Free, 100% in-browser, no upload — your location never leaves your device.',
 		copy: 'When location services are on, your phone embeds the exact latitude and longitude of where each photo was taken into the file as EXIF data — invisible in the image, but readable by anyone who has the file. A photo shared to a forum, marketplace, or as a direct file can quietly leak your home or workplace. Drop your photo in and the tool scans it locally, shows you the GPS data it found, and produces a cleaned copy with the coordinates stripped out. Nothing is uploaded, and the pixels are never re-encoded, so there is zero quality loss.',
 	},
 	{
@@ -66,10 +66,10 @@ export const exifUseCases: ExifUseCase[] = [
 	{
 		tool: 'exif',
 		slug: 'scrub-camera-data-from-webp',
-		title: 'Scrub Camera Data from WebP',
+		title: 'Scrub Camera Data from WebP — Free, No Upload',
 		h1: 'Scrub Camera Data from WebP',
 		description:
-			'Remove EXIF and XMP chunks from WebP files before serving them on the web. Byte-level, no re-encoding, 100% client-side and free.',
+			'Remove EXIF and XMP chunks from WebP files before serving them on the web. Byte-level, no re-encoding, no upload — 100% client-side and free.',
 		copy: 'WebP files can carry EXIF and XMP metadata inside their RIFF container — camera data, software fingerprints, and sometimes location — that your users can pull with a single command. If you serve user-generated or camera-exported WebP images, that metadata is a privacy leak and dead bytes you are shipping over the wire. This tool reads the WebP RIFF chunk structure, removes the EXIF and XMP chunks, and writes out a leaner file with the image data bit-for-bit identical and the file size a few bytes lighter.',
 	},
 ];

@@ -25,21 +25,21 @@ interface Props {
 }
 
 const {
-	title = 'Free HEIC to JPG Converter | Convert HEIC to JPG Online, 100% Private',
-	description = 'Convert HEIC to JPG free and 100% in your browser. No uploads, no sign-up. A private HEIC to JPG converter that also converts WebP to JPG instantly on iPhone and Windows.',
-	keywords = 'HEIC to JPG, convert HEIC to JPG, how to convert HEIC to JPG, HEIC to JPG converter, HEIC converter, how to change HEIC to JPG, how to convert HEIC to JPG on Windows, HEIC to JPG converter free, WebP to PNG, WebP to JPG, convert WebP to JPG, WebP to JPEG, WebP to JPG converter, WebP converter, convert to WebP, WebP file to JPG, .webp to JPG',
+	title = 'Free Image Tools — Convert, Compress & Resize, 100% Private | BrowserPixels',
+	description = 'Convert HEIC, WebP, PNG and JPG, compress images, resize to exact sizes and strip EXIF/GPS metadata — all 100% in your browser. No uploads, no sign-up, no watermarks.',
+	keywords = 'image tools, image converter, compress image, resize image, remove EXIF metadata, HEIC to JPG, WebP to JPG, private image processing',
 	canonicalPath = '/',
 	ogImage = '/web-app-manifest-512x512.png',
 	noindex = false,
-	appName = 'Free HEIC to JPG Converter',
-	appDescription = 'Free, 100% private HEIC to JPG converter that runs entirely in your browser. Convert HEIC to JPG and WebP to JPG with no uploads, no sign-up, and no watermarks. Works on iPhone and Windows.',
+	appName = 'BrowserPixels Free Image Tools',
+	appDescription = 'Free, 100% private image tools that run entirely in your browser: convert formats, compress, resize, and strip EXIF/GPS metadata with no uploads, no sign-up, and no watermarks.',
 	appFeatureList = [
-		'Convert HEIC to JPG',
-		'WebP to JPG conversion',
-		'WebP to PNG conversion',
+		'HEIC, WebP, AVIF, PNG and JPG conversion',
+		'Image compression with quality control',
+		'Exact-pixel and preset resizing',
+		'EXIF / GPS metadata stripping',
 		'100% client-side processing',
 		'No uploads and no sign-up',
-		'Works offline after first load',
 	],
 	appIdSlug = 'app',
 } = Astro.props;
@@ -68,7 +68,7 @@ const ogImageURL = new URL(ogImage, SITE).href;
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="shortcut icon" href="/favicon.ico" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-		<meta name="apple-mobile-web-app-title" content="ImageConvert" />
+		<meta name="apple-mobile-web-app-title" content="BrowserPixels" />
 		<link rel="manifest" href="/site.webmanifest" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
@@ -88,14 +88,14 @@ const ogImageURL = new URL(ogImage, SITE).href;
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonicalURL} />
 		<meta property="og:image" content={ogImageURL} />
-		<meta property="og:image:alt" content="HEIC to JPG converter — private, no uploads" />
+		<meta property="og:image:alt" content={`${appName} — private, no uploads`} />
 
 		{/* Twitter Card — summary_large_image renders a large preview image. */}
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImageURL} />
-		<meta name="twitter:image:alt" content="HEIC to JPG converter — private, no uploads" />
+		<meta name="twitter:image:alt" content={`${appName} — private, no uploads`} />
 
 		{/* JSON-LD structured data — a @graph describing the converter app and the
 		    organization behind it. Page-specific structured data (e.g. FAQPage) is

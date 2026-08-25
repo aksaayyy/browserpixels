@@ -1,6 +1,6 @@
 {
-  "name": "HEIC & WebP to JPG",
-  "short_name": "PixelPix",
+  "name": "BrowserPixels",
+  "short_name": "BrowserPixels",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

@@ -118,6 +118,47 @@ const tools = [
 	},
 ];
 
+/* Popular presets — highest-demand use-case pages (by Search Console
+   impressions). Internal links from the hub push authority to these. */
+const popularPresets = [
+	{
+		href: '/resize-image-for-facebook-cover',
+		title: 'Resize for Facebook Cover',
+	},
+	{
+		href: '/resize-image-for-youtube-thumbnail',
+		title: 'Resize for YouTube Thumbnail',
+	},
+	{
+		href: '/resize-image-to-1920x1080',
+		title: 'Resize to 1920x1080 (HD)',
+	},
+	{
+		href: '/resize-image-for-instagram',
+		title: 'Resize for Instagram',
+	},
+	{
+		href: '/resize-image-for-discord-emoji',
+		title: 'Resize for Discord Emoji',
+	},
+	{
+		href: '/resize-image-for-tiktok-profile-picture',
+		title: 'Resize for TikTok PFP',
+	},
+	{
+		href: '/resize-image-for-linkedin-banner',
+		title: 'Resize for LinkedIn Banner',
+	},
+	{
+		href: '/remove-gps-data-from-photos',
+		title: 'Remove GPS Data from Photos',
+	},
+	{
+		href: '/scrub-camera-data-from-webp',
+		title: 'Scrub Camera Data from WebP',
+	},
+];
+
 /* ItemList JSON-LD — tells Google the homepage is a directory of tools.
    Lists only the tools that are live and linked (coming-soon tools are
    intentionally excluded — they have no canonical URL to point at). */
@@ -156,7 +197,7 @@ const icons: Record<string, string> = {
 ---
 
 <Layout
-	title="Free Image Converter & Tools — Private, 100% In-Browser | BrowserPixels"
+	title="Free Image Tools — Convert, Compress & Resize, 100% Private | BrowserPixels"
 	description="Free, 100% private image tools that run entirely in your browser. Convert HEIC to JPG, WebP to JPG/PNG, PNG/JPG, compress and resize images, and strip EXIF metadata — no uploads, no sign-up."
 	canonicalPath="/"
 	appName="BrowserPixels Image Tools"
@@ -298,6 +339,31 @@ const icons: Record<string, string> = {
 						)}
 					</li>
 				))}
+			</ul>
+		</section>
+
+		{/* Popular presets — direct links into the highest-demand pSEO use-case
+		    pages. Passes homepage authority to the variants that already rank. */}
+		<section class="mt-12">
+			<h2 class="text-xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-2xl">Popular presets</h2>
+			<p class="mt-2 text-sm text-neutral-500 transition-colors duration-300 dark:text-slate-400">Pre-configured for exactly what you need — one click and your image fits.</p>
+			<ul class="mt-5 flex flex-wrap gap-3">
+				{
+					popularPresets.map((preset) => (
+						<li>
+							<a
+								href={preset.href}
+								class="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors duration-300 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
+							>
+								{preset.title}
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<line x1="5" y1="12" x2="19" y2="12" />
+									<polyline points="12 5 19 12 12 19" />
+								</svg>
+							</a>
+						</li>
+					))
+				}
 			</ul>
 		</section>
 

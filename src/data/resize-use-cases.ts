@@ -68,10 +68,10 @@ export const resizeUseCases: ResizeUseCase[] = [
 	{
 		tool: 'resizer',
 		slug: 'resize-image-for-twitter',
-		title: 'Resize Image for Twitter / X',
+		title: 'Resize Image for Twitter / X (1600 x 900) — Free',
 		h1: 'Resize Image for Twitter / X (1600 x 900)',
 		description:
-			'Resize photos for Twitter / X posts and banners. Set your image to 1600x900 instantly in your browser, free.',
+			'Resize photos for Twitter / X posts to the perfect 1600x900 size instantly in your browser. Free, no sign-up, nothing uploaded.',
 		presetMode: 'exact',
 		presetWidth: 1600,
 		presetHeight: 900,
