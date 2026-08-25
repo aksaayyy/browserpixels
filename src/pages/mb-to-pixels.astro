@@ -1,0 +1,286 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ThemeToggle from '../components/ThemeToggle.tsx';
+
+/* MB to Pixels — a calculator/reference page targeting the "mb to px",
+   "mb to pixels", "3mb to pixels" query family seen in Search Console.
+   There is no fixed MB→pixel conversion (it depends on format, quality, and
+   image content), so the page teaches the relationship AND gives a working
+   estimator plus a reference table. All math runs inline, client-side. */
+
+const SITE = 'https://browserpixels.com';
+
+/* Bytes-per-pixel heuristics by storage type. Real-world photos vary ±2x
+   depending on scene complexity; these are honest midpoints, labelled as
+   estimates. */
+const STORAGE_TYPES = [
+	{ id: 'jpeg-high', label: 'JPEG photo — high quality', bpp: 0.5, note: 'DSLR/mirrorless exports, minimal compression' },
+	{ id: 'jpeg-web', label: 'JPEG photo — web quality', bpp: 0.15, note: 'Typical social/upload re-compression' },
+	{ label: 'PNG screenshot or graphic', bpp: 1.0 },
+	{ id: 'raw', label: 'Uncompressed RGB (BMP/TIFF)', bpp: 3.0 },
+] as const;
+
+/* Reference rows: what common resolutions typically weigh as web-quality
+   JPEGs (~0.15 B/px) and high-quality JPEGs (~0.5 B/px). */
+const REFERENCE = [
+	{ size: '640 x 480', mp: '0.3 MP', jpegWeb: '~45 KB', jpegHigh: '~150 KB' },
+	{ size: '1280 x 720', mp: '0.9 MP', jpegWeb: '~140 KB', jpegHigh: '~460 KB' },
+	{ size: '1920 x 1080', mp: '2.1 MP', jpegWeb: '~310 KB', jpegHigh: '~1 MB' },
+	{ size: '2560 x 1440', mp: '3.7 MP', jpegWeb: '~550 KB', jpegHigh: '~1.8 MB' },
+	{ size: '3840 x 2160 (4K)', mp: '8.3 MP', jpegWeb: '~1.2 MB', jpegHigh: '~4 MB' },
+	{ size: '4032 x 3024 (12 MP phone)', mp: '12.2 MP', jpegWeb: '~1.8 MB', jpegHigh: '~6 MB' },
+];
+---
+
+<Layout
+	title="MB to Pixels Converter — How Many Pixels Is That File Size? | BrowserPixels"
+	description="Convert megabytes to estimated pixel dimensions. A free MB-to-px calculator and reference table for JPG, PNG, and uncompressed images — works entirely in your browser."
+	keywords="mb to px, mb to pixels, mb to pixel converter, how many pixels is 1mb, image size calculator, 3mb to pixels, file size to resolution"
+	canonicalPath="/mb-to-pixels"
+	appName="MB to Pixels Converter"
+	appDescription="Estimate how many pixels a given file size holds across JPEG, PNG, and uncompressed formats. Free calculator and reference table that runs entirely in your browser."
+	appFeatureList={[
+		'MB to pixel dimension estimation',
+		'Per-format bytes-per-pixel presets',
+		'Reference table for common resolutions',
+		'100% client-side — no uploads',
+	]}
+	appIdSlug="mb-to-pixels-app"
+>
+	<div class="fixed right-4 top-4 z-50 sm:right-6 sm:top-6">
+		<ThemeToggle client:load />
+	</div>
+
+	<main class="mx-auto flex min-h-screen max-w-3xl flex-col px-5 py-14 transition-colors duration-300 sm:py-20">
+		<!-- Hero -->
+		<section class="flex flex-col items-center text-center">
+			<div class="mb-6 flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-medium text-emerald-700 transition-colors duration-300 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+				<span class="flex h-2 w-2 rounded-full bg-emerald-500"></span>
+				100% Private · Nothing leaves your device
+			</div>
+
+			<h1 class="text-3xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-4xl">MB to Pixels Converter</h1>
+			<p class="mt-3 max-w-xl text-base text-neutral-500 transition-colors duration-300 sm:text-lg">
+				Enter a file size and get an estimate of the pixel dimensions it can hold — for photos, screenshots, and uncompressed images.
+			</p>
+		</section>
+
+		<!-- Calculator -->
+		<section class="mt-10 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-7" id="calc">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<label class="block">
+					<span class="mb-1.5 block text-sm font-semibold text-neutral-900 dark:text-white">File size</span>
+					<div class="flex gap-2">
+						<input id="sizeInput" type="number" min="0" step="any" value="1" aria-label="File size"
+							class="w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-900 shadow-sm transition-colors duration-300 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 dark:border-slate-600 dark:bg-slate-900 dark:text-white" />
+						<select id="unitInput" aria-label="Unit"
+							class="rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 shadow-sm transition-colors duration-300 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 dark:border-slate-600 dark:bg-slate-900 dark:text-white">
+							<option value="mb" selected>MB</option>
+							<option value="kb">KB</option>
+						</select>
+					</div>
+				</label>
+				<label class="block">
+					<span class="mb-1.5 block text-sm font-semibold text-neutral-900 dark:text-white">Image type</span>
+					<select id="typeInput"
+						class="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 shadow-sm transition-colors duration-300 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 dark:border-slate-600 dark:bg-slate-900 dark:text-white">
+						<option value="0.15">JPEG photo — web quality</option>
+						<option value="0.5" selected>JPEG photo — high quality</option>
+						<option value="1">PNG screenshot / graphic</option>
+						<option value="3">Uncompressed RGB (BMP/TIFF)</option>
+					</select>
+				</label>
+			</div>
+
+			<div class="mt-5 rounded-xl bg-neutral-50 p-5 text-center transition-colors duration-300 dark:bg-slate-900/60" role="status" aria-live="polite">
+				<p id="mpOut" class="text-sm text-neutral-500 transition-colors duration-300 dark:text-slate-400"></p>
+				<div id="dimOut" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
+				<p class="mt-4 text-xs text-neutral-400 dark:text-slate-500">Estimates only — real file size depends on image content. Complex scenes compress worse than smooth ones.</p>
+			</div>
+		</section>
+
+		<!-- Why there's no exact answer -->
+		<section class="mt-10 space-y-4 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:text-base">
+			<h2 class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-3xl">Why "MB to pixels" has no fixed answer</h2>
+			<p>
+				Pixels are dimensions; megabytes are weight. The link between them is <strong>bytes per pixel</strong>, and it varies enormously:
+				the same photo saved as an uncompressed BMP weighs 20× more than the same pixels as a web-quality JPEG. Content matters too —
+				a photo of a clear blue sky compresses far smaller than confetti on a gravel road at identical dimensions.
+			</p>
+			<p>
+				The calculator above uses realistic midpoints per format so you can plan: whether a 2 MB limit can hold a 4K frame,
+				or how big a 1 MB avatar can actually be. For the reverse job — making a specific photo hit a target size — use the
+				<a href="/compress-image-to-1mb" class="font-semibold text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400">compressor</a>
+				with its live size readout, which shows you the real number rather than an estimate.
+			</p>
+		</section>
+
+		<!-- Reference table -->
+		<section class="mt-10">
+			<h2 class="text-xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-2xl">Common resolutions vs file size</h2>
+			<div class="mt-4 overflow-x-auto rounded-2xl border border-neutral-200 transition-colors duration-300 dark:border-slate-700">
+				<table class="w-full text-left text-sm">
+					<thead class="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500 transition-colors duration-300 dark:bg-slate-800/60 dark:text-slate-400">
+						<tr>
+							<th scope="col" class="px-5 py-3 sm:px-6">Dimensions</th>
+							<th scope="col" class="px-5 py-3 sm:px-6">Megapixels</th>
+							<th scope="col" class="px-5 py-3 sm:px-6">JPEG (web)</th>
+							<th scope="col" class="px-5 py-3 sm:px-6">JPEG (high)</th>
+						</tr>
+					</thead>
+					<tbody>
+						{REFERENCE.map((row, i) => (
+							<tr class:list={[i % 2 === 1 && 'bg-neutral-50 dark:bg-slate-800/60', 'border-b border-neutral-200 last:border-b-0 dark:border-slate-700']}>
+								<td class="px-5 py-3 font-mono text-neutral-900 dark:text-slate-100 sm:px-6">{row.size}</td>
+								<td class="px-5 py-3 text-neutral-600 dark:text-slate-300 sm:px-6">{row.mp}</td>
+								<td class="px-5 py-3 font-mono text-neutral-600 dark:text-slate-300 sm:px-6">{row.jpegWeb}</td>
+								<td class="px-5 py-3 font-mono text-neutral-600 dark:text-slate-300 sm:px-6">{row.jpegHigh}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+			<p class="mt-3 text-xs text-neutral-400 dark:text-slate-500">Web ≈ 0.15 B/px, High ≈ 0.5 B/px. Actual sizes vary with scene detail.</p>
+		</section>
+
+		<!-- Funnel CTAs -->
+		<section class="mt-10 space-y-2">
+			<div class="overflow-hidden rounded-2xl border border-sky-200 bg-sky-50 px-5 py-5 transition-colors duration-300 dark:border-sky-900/60 dark:bg-sky-950/40 sm:px-6">
+				<div class="flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">
+					<p class="text-sm text-sky-800 transition-colors duration-300 dark:text-sky-200"><span class="font-semibold">Have the file already?</span> Skip the estimates — compress it to your target size with a live readout.</p>
+					<a href="/compress-image" class="inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-300 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-400">
+						Compress this image now
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+					</a>
+				</div>
+			</div>
+			<div class="overflow-hidden rounded-2xl border border-amber-200 bg-amber-50 px-5 py-5 transition-colors duration-300 dark:border-amber-900/60 dark:bg-amber-950/40 sm:px-6">
+				<div class="flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">
+					<p class="text-sm text-amber-800 transition-colors duration-300 dark:text-amber-200"><span class="font-semibold">Need exact dimensions instead?</span> Resize to precise pixel sizes — no estimation involved.</p>
+					<a href="/resize-image" class="inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-300 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-400">
+						Resize this image
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<!-- FAQ -->
+		<section class="mt-16">
+			<h2 class="text-2xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-3xl">Frequently asked questions</h2>
+			<div class="mt-5 divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 transition-colors duration-300 dark:divide-slate-700 dark:border-slate-700">
+				{
+					[
+						{
+							q: 'How many pixels is 1 MB?',
+							a: 'It depends entirely on format and quality. As a rough guide: about 2 megapixels as a high-quality JPEG (roughly 1600 x 1200), up to ~13 megapixels as a web-compressed JPEG, but under 350,000 pixels as an uncompressed BMP. Use the calculator above for other formats.',
+						},
+						{
+							q: 'How many pixels is 2 MB? What about 5 MB?',
+							a: 'At high-quality JPEG settings, roughly double 1 MB per additional megabyte of file size: 2 MB ≈ 1900 x 1400, 5 MB ≈ 2900 x 2200, and 5 MB of web-quality JPEG can hold around a 29 MP frame — larger than most cameras shoot.',
+						},
+						{
+							q: 'Does higher resolution always mean a bigger file?',
+							a: 'More pixels means more data, but not proportionally — a detailed 1080p photo can outweigh a clean 4K graphic. Compression efficiency depends on texture, noise, and color variety, which is why two same-resolution photos from different phones can differ 5x in size.',
+						},
+						{
+							q: 'How do I convert MB to KB?',
+							a: 'Multiply by 1024 in binary units (the convention most tools use): 1 MB = 1024 KB. Some marketing materials use 1000, which is why a "1 GB" drive holds slightly less than promised. Our calculator accepts both units.',
+						},
+					].map((faq) => (
+						<details class="group bg-white transition-colors duration-300 open:bg-neutral-50 dark:bg-slate-800 dark:open:bg-slate-700/40">
+							<summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-neutral-900 transition-colors duration-300 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 focus-visible:ring-inset dark:text-white dark:hover:bg-slate-700/40 sm:px-6 sm:text-base">
+								<span>{faq.q}</span>
+								<svg class="h-5 w-5 flex-none text-neutral-400 transition-transform duration-300 group-open:rotate-180 dark:text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<polyline points="6 9 12 15 18 9"></polyline>
+								</svg>
+							</summary>
+							<div class="px-5 pb-5 pt-0 text-sm leading-relaxed text-neutral-600 transition-colors duration-300 dark:text-slate-300 sm:px-6 sm:text-base">
+								{faq.a}
+							</div>
+						</details>
+					))
+				}
+			</div>
+		</section>
+
+		<script type="application/ld+json" is:inline set:html={JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'FAQPage',
+			mainEntity: [
+				['How many pixels is 1 MB?', 'It depends entirely on format and quality: about 2 megapixels as a high-quality JPEG (roughly 1600x1200), up to ~13 megapixels as a web-compressed JPEG, but under 350,000 pixels as an uncompressed BMP.'],
+				['How do I convert MB to KB?', 'Multiply by 1024 in binary units: 1 MB = 1024 KB. Some contexts use 1000 instead.'],
+				['Does higher resolution always mean a bigger file?', 'More pixels means more data, but not proportionally — compression efficiency depends on image content, so two photos at the same resolution can differ several-fold in file size.'],
+			].map(([q, a]) => ({
+				'@type': 'Question',
+				name: q,
+				acceptedAnswer: { '@type': 'Answer', text: a },
+			})),
+		})} />
+
+		<script type="application/ld+json" is:inline set:html={JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'BreadcrumbList',
+			itemListElement: [{ '@type': 'ListItem', position: 1, name: 'MB to Pixels Converter', item: `${SITE}/mb-to-pixels/` }],
+		})} />
+	</main>
+</Layout>
+
+<script>
+	(function () {
+		const sizeInput = document.getElementById('sizeInput') as HTMLInputElement;
+		const unitInput = document.getElementById('unitInput') as HTMLSelectElement;
+		const typeInput = document.getElementById('typeInput') as HTMLSelectElement;
+		const mpOut = document.getElementById('mpOut');
+		const dimOut = document.getElementById('dimOut');
+		if (!sizeInput || !unitInput || !typeInput || !mpOut || !dimOut) return;
+
+		function fmt(n: number): string {
+			return Math.round(n).toLocaleString('en-US');
+		}
+
+		function update() {
+			let bytes = parseFloat(sizeInput.value || '0');
+			if (unitInput.value === 'mb') bytes *= 1024 * 1024;
+			else bytes *= 1024;
+
+			const bpp = parseFloat(typeInput.value);
+			const totalPx = bytes / bpp;
+
+			if (!isFinite(totalPx) || totalPx <= 0) {
+				mpOut!.textContent = '';
+				dimOut!.innerHTML = '';
+				return;
+			}
+
+			mpOut!.textContent =
+				'≈ ' +
+				(totalPx >= 1e6 ? (totalPx / 1e6).toFixed(1) + ' megapixels' : fmt(totalPx) + ' pixels') +
+				' of storage';
+
+			const ratios: [string, number][] = [
+				['16:9 widescreen', Math.sqrt(totalPx * 16) / 9],
+				['3:2 classic photo', Math.sqrt(totalPx * 3) / 2],
+				['1:1 square', Math.sqrt(totalPx)],
+			];
+
+			dimOut!.innerHTML = ratios
+				.map(([label, w]) => {
+					const width = Math.floor(w / 8) * 8;
+					const height = Math.max(8, Math.floor(totalPx / Math.max(width, 1) / 8) * 8);
+					return (
+						'<div class="rounded-lg border border-neutral-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">' +
+						'<p class="text-xs text-neutral-500 dark:text-slate-400">' + label + '</p>' +
+						'<p class="mt-1 font-mono text-sm font-semibold text-neutral-900 dark:text-white">' + fmt(width) + ' × ' + fmt(height) + '</p>' +
+						'</div>'
+					);
+				})
+				.join('');
+		}
+
+		sizeInput.addEventListener('input', update);
+		unitInput.addEventListener('change', update);
+		typeInput.addEventListener('change', update);
+		update();
+	})();
+</script>

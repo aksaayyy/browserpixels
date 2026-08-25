@@ -79,9 +79,11 @@ const targetLabel = resizer
 	: undefined;
 const compressorLabel = compressor?.presetLabel;
 
-// Per-page FAQs are derived from the use case so the FAQPage JSON-LD stays in
-// sync with the visible text. Keep these factual and tied to the preset.
-const faqs = isResizer
+// Per-page FAQs. Pages can carry their own platform/format-specific Q&As
+// (`extraFaqs`) that render ahead of the generic tool questions — this keeps
+// every page's FAQPage JSON-LD in sync with its visible text while making each
+// page's content genuinely distinct rather than templated.
+const genericFaqs = isResizer
 	? [
 			{
 				question: `How do I resize an image to ${targetLabel}?`,
@@ -126,6 +128,8 @@ const faqs = isResizer
 					answer: 'Yes, completely — no sign-up, no watermark, no limit on how many photos you clean. It runs in your browser so there is no server cost to recover with fees or file-count caps.',
 				},
 			];
+
+const faqs = [...(useCase.extraFaqs ?? []), ...genericFaqs];
 
 const SITE = 'https://browserpixels.com';
 const canonicalURL = new URL(`/${useCase.slug}/`, SITE).href;
@@ -264,6 +268,33 @@ const siblingList = isResizer ? siblingResizers : isCompressor ? siblingCompress
 				</p>
 			</div>
 		</section>
+
+		<!-- Page-specific spec / reference table — unique per use case, the main
+		     de-templating signal. Rendered only when the data row provides it. -->
+		{useCase.specs && (
+			<section class="mt-10">
+				<h2 class="text-xl font-bold tracking-tight text-neutral-900 transition-colors duration-300 dark:text-white sm:text-2xl">
+					Quick reference
+				</h2>
+				<div class="mt-4 overflow-hidden rounded-2xl border border-neutral-200 transition-colors duration-300 dark:border-slate-700">
+					<table class="w-full text-left text-sm">
+						<tbody>
+							{useCase.specs.map((row, i) => (
+								<tr class:list={[i % 2 === 1 && 'bg-neutral-50 dark:bg-slate-800/60', 'border-b border-neutral-200 last:border-b-0 dark:border-slate-700']}>
+									<th scope="row" class="px-5 py-3 align-top font-semibold text-neutral-900 dark:text-white sm:px-6">
+										{row.label}
+									</th>
+									<td class="px-5 py-3 align-top font-mono text-neutral-900 dark:text-slate-100 sm:px-6">
+										{row.value}
+										{row.note && <span class="block font-sans text-xs text-neutral-500 dark:text-slate-400">{row.note}</span>}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</section>
+		)}
 
 		<!-- Funnel CTAs: cross-link the triangle. The sky block pivots to the
 		     tool that pairs naturally with the current one (resize↔compress, or
